@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Russian Tetrad</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Mono&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --paper:#F5F6FA; --grid:rgba(70,96,170,.09); --surface:#FFFFFF; --surface-2:#F0F1F7;
+  --ink:#1C1B33; --muted:#5F6178; --line:#D9DCE8;
+  --violet:#4B3BB5; --violet-soft:#ECE9FB; --on-violet:#FFFFFF;
+  --red:#C2342A; --red-soft:#FBE9E7; --green:#2E7A4D; --green-soft:#E3F3E9; --amber:#9A6414; --amber-soft:#FBF0DC;
+  --shadow:0 1px 2px rgba(28,27,51,.06),0 6px 20px rgba(28,27,51,.05);
+  --serif:'PT Serif',Georgia,'Times New Roman',serif;
+  --sans:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'PT Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#12131B; --grid:rgba(150,160,230,.055); --surface:#1B1C28; --surface-2:#232536;
+    --ink:#E8E8F2; --muted:#A0A2B8; --line:#2E3044;
+    --violet:#AA9FFF; --violet-soft:#29254D; --on-violet:#14131F;
+    --red:#FF7C70; --red-soft:#3A1F22; --green:#62CC8F; --green-soft:#17301F; --amber:#E9B45A; --amber-soft:#35291A;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#12131B; --grid:rgba(150,160,230,.055); --surface:#1B1C28; --surface-2:#232536;
+  --ink:#E8E8F2; --muted:#A0A2B8; --line:#2E3044;
+  --violet:#AA9FFF; --violet-soft:#29254D; --on-violet:#14131F;
+  --red:#FF7C70; --red-soft:#3A1F22; --green:#62CC8F; --green-soft:#17301F; --amber:#E9B45A; --amber-soft:#35291A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55;
+  padding-inline:16px; min-height:100vh;
+}
+.wrap{max-width:860px;margin:0 auto;padding-block:18px 72px}
+.ru{font-family:var(--serif)}
+h1,h2,h3{text-wrap:balance;line-height:1.2;margin:0}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+a{color:var(--violet)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mark{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--violet);line-height:1}
+.brand small{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block}
+.sync.ok i{background:var(--green)}
+.tabs-scroll{overflow-x:auto;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;min-width:max-content}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--violet);border-bottom-color:var(--violet)}
+.tab .ru{font-size:13px;opacity:.8;margin-left:4px}
+
+/* building blocks */
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;box-shadow:var(--shadow)}
+.panel.flat{box-shadow:none}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:9px 15px;border-radius:6px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--violet)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:var(--on-violet)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sm{padding:5px 10px;font-size:13px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;cursor:pointer;color:var(--violet);flex:none}
+.icon-btn:hover{border-color:var(--violet)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.v{background:var(--violet-soft);color:var(--violet)}
+.chip.g{background:var(--green-soft);color:var(--green)}
+.chip.a{background:var(--amber-soft);color:var(--amber)}
+.chip.r{background:var(--red-soft);color:var(--red)}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--violet);border-radius:99px}
+.bar.g>i{background:var(--green)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-weight:500;z-index:50;max-width:calc(100% - 32px);box-shadow:var(--shadow)}
+
+/* today */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.plan{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.tick{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
+.step.done .tick{background:var(--green);border-color:var(--green);color:var(--surface)}
+.step.done .step-t{color:var(--muted)}
+.step-t{font-weight:600}
+.step-d{font-size:13px;color:var(--muted)}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;margin-top:10px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.col .b{width:100%;max-width:34px;background:var(--violet);border-radius:3px 3px 0 0;min-height:2px}
+.col .b.soft{background:var(--violet-soft)}
+.col .v{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.col .d{font-size:11.5px;color:var(--muted)}
+.col.now .d{color:var(--violet);font-weight:600}
+details.how summary{cursor:pointer;font-weight:600}
+details.how ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* course */
+.stage-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stage-h .lv{font-family:var(--mono);color:var(--violet);font-size:13px}
+.units{display:flex;flex-direction:column;margin-top:10px}
+.unit{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:11px 8px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.unit:hover{background:var(--surface-2)}
+.unit.locked{cursor:default;opacity:.55}
+.unit.locked:hover{background:none}
+.unit .n{font-family:var(--mono);color:var(--muted);font-size:14px}
+.unit .ut{font-weight:600}
+.unit .us{font-size:12.5px;color:var(--muted)}
+.unit .mini{width:120px;margin-top:5px}
+.gate{margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:14px 16px;background:var(--surface-2)}
+.req{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.req .ok{color:var(--green);font-weight:700}
+.req .no{color:var(--muted)}
+.req .bar{grid-column:2/4}
+
+/* unit view */
+.lesson{font-size:15.5px;max-width:66ch}
+.lesson p{margin:0 0 12px}
+.lesson ul{margin:0 0 12px;padding-left:20px}
+.lesson li{margin-bottom:4px}
+.lesson .big{font-family:var(--serif);font-size:30px;letter-spacing:.06em;color:var(--violet)}
+.lesson .ru{font-size:1.08em}
+.tscroll{overflow-x:auto;margin:0 0 12px}
+table.t{border-collapse:collapse;font-size:14.5px;min-width:280px}
+table.t td,table.t th{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--surface-2);font-weight:600;font-size:13px}
+table.t td.ru{font-size:15.5px}
+.items{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:1fr 1.2fr 34px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item .ru{font-size:18px}
+.item .en{color:var(--muted);font-size:14px}
+.item.rule{grid-template-columns:1fr 1.2fr}
+.item.rule .ru{font-size:15px;font-family:var(--sans);font-weight:600;color:var(--ink)}
+
+/* study */
+.study-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.face{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:26px 22px 26px 60px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.face::before{content:"";position:absolute;top:0;bottom:0;left:40px;width:1.5px;background:var(--red);opacity:.55}
+.face .kind{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prompt{font-size:20px;font-weight:500}
+.prompt.ru-big{font-family:var(--serif);font-size:44px;font-weight:400;line-height:1.15}
+.letter{font-family:var(--serif);font-size:84px;line-height:1}
+.letter-it{font-family:var(--serif);font-size:22px;color:var(--muted)}
+.answer{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.answer .main{font-size:22px;font-weight:500}
+.answer .main.ru{font-size:32px;font-weight:400}
+.note{font-size:14px;color:var(--muted);max-width:60ch}
+.typed{display:flex;flex-direction:column;gap:8px}
+.typed input{font-family:var(--serif);font-size:22px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:100%;max-width:440px}
+.verdict{font-size:14px;font-weight:600}
+.verdict.y{color:var(--green)} .verdict.n{color:var(--red)}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.grade{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.grade:hover{border-color:var(--violet)}
+.grade .gn{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;color:var(--red)}
+.grade .gw{font-family:var(--serif);font-size:14px}
+.grade .ge{font-size:12px;color:var(--muted)}
+.grade .gi{font-family:var(--mono);font-size:11.5px;color:var(--violet)}
+.reveal{margin-top:14px;width:100%;padding:13px}
+.kb{display:flex;flex-direction:column;gap:5px;margin-top:4px;max-width:520px}
+.kb .kr{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1;min-width:0;padding:7px 0;border:1px solid var(--line);background:var(--surface-2);border-radius:5px;cursor:pointer;font-family:var(--serif);font-size:16px}
+.kb button:hover{border-color:var(--violet)}
+.kb .wide{flex:3;font-family:var(--sans);font-size:13px}
+.hint-keys{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+
+/* quiz */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:11px 14px;cursor:pointer;font-size:15.5px}
+.opt:hover{border-color:var(--violet)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt[disabled]{cursor:default}
+.opt.ru{font-size:18px}
+
+/* input + library */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
+.form select,.form input,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;cursor:pointer;font-family:var(--mono);font-size:13px}
+.quick button[aria-pressed="true"]{background:var(--violet);color:var(--on-violet);border-color:var(--violet)}
+.log{display:flex;flex-direction:column}
+.log .li{display:grid;grid-template-columns:90px 1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.res h3{font-size:15.5px}
+.res .how{font-size:13.5px;color:var(--muted)}
+.res .links{display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px;margin-top:auto}
+.stage-tag{font-family:var(--mono);font-size:12px;color:var(--violet)}
+.here{outline:2px solid var(--violet);outline-offset:-1px}
+
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .res-grid,.form{grid-template-columns:1fr}
+  .grades{grid-template-columns:repeat(2,1fr)}
+  .item{grid-template-columns:1fr 34px}
+  .item .en{grid-column:1/2;grid-row:2}
+  .item .icon-btn{grid-row:1/3;grid-column:2}
+  .item.rule{grid-template-columns:1fr}
+  .item.rule .en{grid-row:auto}
+  .face{padding-left:46px}
+  .face::before{left:30px}
+  .prompt.ru-big{font-size:36px}
+  .unit .mini{width:80px}
+  .log .li{grid-template-columns:70px 1fr auto;}
+  .log .li .t2{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.storewarn{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-size:13px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="mark">Тетра́дь</span><small>Russian from zero to A2</small></div>
+    <div id="sync" class="sync"><i></i><span>Saved on this computer</span></div>
+  </header>
+  <div id="storewarn" class="storewarn" role="alert" hidden><b>Your progress can't be saved in this browser.</b> Storage is blocked or full (private window, or site data disabled), so everything is lost when you close the page. Go to Settings and use Download backup before you leave, and Restore from file next time.</div>
+  <div class="tabs-scroll"><nav class="tabs" id="tabs"></nav></div>
+  <main id="app"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* =========================================================
+   COURSE CONTENT
+   Items: [type, russian, english, note]
+     l = letter (1 card)   w = word (2 cards: RU→EN, EN→RU)
+     v = recognise only    s = sentence (EN→RU)   r = rule (Q→A)
+   A backtick after a vowel marks the stressed syllable.
+   Keep items append-only: progress is keyed by position.
+   ========================================================= */
+const STAGES=[
+ {n:"Alphabet & Sound",lv:"A0",from:0,to:4,inMin:180,speak:0,goal:20,
+  tip:"20 min a day of listening, even if you understand nothing yet. Your ear is learning the sounds."},
+ {n:"Survival Russian",lv:"A1",from:5,to:11,inMin:600,speak:2,goal:30,
+  tip:"30 min a day of slow Russian podcasts. Start 5 minutes of shadowing. Book a tutor once a week."},
+ {n:"Cases & Time",lv:"A1+",from:12,to:18,inMin:1080,speak:6,goal:45,
+  tip:"45 min a day. Add 10 minutes of a graded reader. Tutor or exchange twice a week."},
+ {n:"Toolkit for A2",lv:"A2",from:19,to:27,inMin:1500,speak:10,goal:60,
+  tip:"An hour a day, mostly native-ish content with Russian subtitles. Speak twice a week."}
+];
+
+const U=[
+/* ---------- STAGE 1 ---------- */
+{t:"Honest letters",g:"Read your first five letters and six words.",
+L:"<p>Russian uses the Cyrillic alphabet: 33 letters. About a third will feel familiar, a third are <b>false friends</b> (they look Latin but sound different), and the rest are new shapes. You will have all of them within five units.</p><p>Start with the five honest letters. They look and sound like what you expect:</p><p class='big'>А · К · М · О · Т</p><p>Two details now, so you never have to unlearn them:</p><ul><li><b>О is only “o” when stressed.</b> Unstressed, it sounds like “a”. Unit 5 covers this.</li><li><b>Italic and handwritten т looks like m</b>: <i class='ru'>т</i>. Russians write in cursive and many books use italics.</li></ul><p>You can already read real words: <span class='ru'>кот</span> (cat), <span class='ru'>ма`ма</span> (mom), <span class='ru'>там</span> (there). The accent mark shows the stressed syllable. Normal Russian texts don't print it, but learning materials do. Always learn it with the word.</p>",
+I:[["l","А а","a","Open “a”, as in Portuguese “casa”. It never changes."],
+["l","К к","k","As in “casa”."],
+["l","М м","m",""],
+["l","О о","o (stressed) / a (unstressed)","молоко́ is said “malakó”."],
+["l","Т т","t","Tongue on the teeth, like Portuguese “t”. Italic т looks like m."],
+["w","кот","cat",""],["w","ма`ма","mom",""],["w","там","there",""],["w","как","how",""],["w","так","so / like this",""],["w","а","and / but (contrast)","Ма`ма там, а кот тут. Mom is there, and the cat is here."]],
+Q:[["Which of these looks Latin AND sounds the same?",["К","Р","В","Н"],"Р, В and Н are false friends: r, v, n."],
+["In italic or handwriting, т looks like…",["m","t","n","r"],"Italic т is a common trap in books."]]},
+
+{t:"False friends",g:"Stop reading В, Н, Р, С, У, Х, Е, Ё as Latin letters.",
+L:"<p>These eight letters are the traps. They look like Latin letters but make other sounds. Say each one out loud until the Cyrillic sound comes first.</p><div class='tscroll'><table class='t'><tr><th>Letter</th><th>Sound</th><th>Letter</th><th>Sound</th></tr><tr><td class='ru'>В в</td><td>v</td><td class='ru'>У у</td><td>u</td></tr><tr><td class='ru'>Н н</td><td>n</td><td class='ru'>Х х</td><td>kh</td></tr><tr><td class='ru'>Р р</td><td>r (tap)</td><td class='ru'>Е е</td><td>ye</td></tr><tr><td class='ru'>С с</td><td>s</td><td class='ru'>Ё ё</td><td>yo</td></tr></table></div><p><b>Р is a single tap</b>, like the r in Portuguese “caro”. Never the throaty rr of “carro”.</p><p><b>Х</b> is a rough h from the back of the throat, like Spanish “jota”.</p><p><b>Е</b> sounds “ye” at the start of a word and softens the consonant before it: <span class='ru'>нет</span> is “nyet”. <b>Ё</b> is always stressed. Books for adults often print it without the dots.</p><p>Now international words are free vocabulary: <span class='ru'>метро`, такси`, рестора`н</span>.</p>",
+I:[["l","В в","v","Looks like B, sounds like v."],["l","Н н","n","Looks like H."],["l","Р р","r (tapped)","Like the r in Portuguese “caro”."],["l","С с","s","Always s, like “sol”. Looks like C."],["l","У у","u","As in Portuguese “tu”. Looks like y."],["l","Х х","kh","Like Spanish “j” in “jamón”."],["l","Е е","ye","Softens the consonant before it: нет = “nyet”."],["l","Ё ё","yo","Always stressed. Often printed as Е."],
+["w","вот","here is / there is (pointing)",""],["w","нет","no / there isn't",""],["w","он","he",""],["w","она`","she",""],["w","но","but",""],["w","нос","nose",""],["w","рот","mouth",""],["w","сок","juice",""],["w","суп","soup",""],["w","рука`","hand / arm","Russian uses one word for both."],["w","метро`","metro",""],["w","такси`","taxi",""],["w","рестора`н","restaurant",""],["w","сестра`","sister",""],["w","всё","everything / all","Not the same as все (everyone)."],["w","мо`ре","sea",""]],
+Q:[["The letter Р sounds like…",["r (tapped)","p","b","ya"],"Р is the Russian r."],["Н sounds like…",["n","h","i","ch"],""],["В sounds like…",["v","b","w","f"],""],["Which letter is ALWAYS stressed?",["Ё","Е","О","У"],"If a word has ё, that's the stress."]]},
+
+{t:"New shapes I",g:"Add Б Г Д З И Й Л П Ф and read most Russian text.",
+L:"<p>Nine new shapes. After this unit you can sound out about three quarters of any Russian page.</p><div class='tscroll'><table class='t'><tr><th>Letter</th><th>Sound</th><th>Tip</th></tr><tr><td class='ru'>Б б</td><td>b</td><td>Lowercase б looks like a 6.</td></tr><tr><td class='ru'>Г г</td><td>g</td><td>Always hard, as in “gato”, never as in “gente”.</td></tr><tr><td class='ru'>Д д</td><td>d</td><td>Italic д looks like g: <i class='ru'>д</i>.</td></tr><tr><td class='ru'>З з</td><td>z</td><td>Looks like the number 3.</td></tr><tr><td class='ru'>И и</td><td>i</td><td>“ee”, as in “vida”. Italic и looks like u: <i class='ru'>и</i>.</td></tr><tr><td class='ru'>Й й</td><td>y</td><td>Short y after a vowel: мой sounds like Portuguese “moi”.</td></tr><tr><td class='ru'>Л л</td><td>l</td><td>A dark l, like the end of Portuguese “mal”.</td></tr><tr><td class='ru'>П п</td><td>p</td><td>Italic п looks like n.</td></tr><tr><td class='ru'>Ф ф</td><td>f</td><td>Rare, mostly in borrowed words.</td></tr></table></div><p>Notice the italic traps: <i class='ru'>т, д, и, п</i> look like m, g, u, n. Real Russian texts are full of italics.</p><p>You can now say hello to friends: <span class='ru'>приве`т</span> (hi) and <span class='ru'>пока`</span> (bye).</p>",
+I:[["l","Б б","b","Lowercase looks like a 6."],["l","Г г","g","Always hard, as in “gato”."],["l","Д д","d","Italic д looks like g."],["l","З з","z","Looks like 3."],["l","И и","i (ee)","As in “vida”. Italic и looks like u."],["l","Й й","y (short)","Only next to vowels: мой ≈ “moi”."],["l","Л л","l","Dark, like the l in Portuguese “mal”."],["l","П п","p","Italic п looks like n."],["l","Ф ф","f",""],
+["w","да","yes",""],["w","дом","house / home",""],["w","и","and",""],["w","и`ли","or",""],["w","го`род","city","Final д sounds like т: “gorat”."],["w","парк","park",""],["w","банк","bank",""],["w","спорт","sport",""],["w","зима`","winter",""],["w","по`езд","train",""],["w","мой","my (masc.)",""],["w","друг","friend (male)",""],["w","фо`то","photo",""],["w","лимо`н","lemon",""],["w","биле`т","ticket",""],["w","сло`во","word",""],["w","приве`т","hi (informal)",""],["w","пока`","bye (informal)","Also means “for now / while”."]],
+Q:[["Г in Russian is always…",["hard g, as in “gato”","like Portuguese “gente”","silent","h"],""],["И sounds like…",["ee, as in “vida”","n","u","y in “yes”"],""],["The letter that looks like the number 3 is…",["З = z","Э = e","Е = ye","В = v"],""]]},
+
+{t:"New shapes II",g:"Finish the alphabet: Ж Ш Щ Ч Ц Ы Э Ю Я Ь Ъ.",
+L:"<p>The last eleven. Portuguese gives you a head start on several of them.</p><div class='tscroll'><table class='t'><tr><th>Letter</th><th>Sound</th><th>Tip</th></tr><tr><td class='ru'>Ж ж</td><td>zh</td><td>The j in Portuguese “janela”.</td></tr><tr><td class='ru'>Ш ш</td><td>sh</td><td>The ch in “chave”, tongue pulled back.</td></tr><tr><td class='ru'>Щ щ</td><td>shch</td><td>A long, soft sh, tongue high.</td></tr><tr><td class='ru'>Ч ч</td><td>ch</td><td>As in English “church”. Always soft.</td></tr><tr><td class='ru'>Ц ц</td><td>ts</td><td>As in “pizza”.</td></tr><tr><td class='ru'>Ы ы</td><td>ɨ</td><td>No match. Say “i” with your tongue pulled back.</td></tr><tr><td class='ru'>Э э</td><td>e</td><td>Open e, as in “é”.</td></tr><tr><td class='ru'>Ю ю</td><td>yu</td><td>As in “you”.</td></tr><tr><td class='ru'>Я я</td><td>ya</td><td>As in “yard”. Also the word for “I”.</td></tr><tr><td class='ru'>Ь ь</td><td>—</td><td>Soft sign. No sound; softens the consonant before it.</td></tr><tr><td class='ru'>Ъ ъ</td><td>—</td><td>Hard sign. No sound; a tiny break before е, ё, ю, я.</td></tr></table></div><p><b>Softness is the Russian sound to master.</b> A soft consonant is said with the middle of your tongue raised toward the palate. Portuguese has two: soft н is close to <i>nh</i> in “vinho”, soft л is close to <i>lh</i> in “filho”. So <span class='ru'>день</span> (day) ends almost like “dyenh”.</p><p>One spelling surprise: <span class='ru'>что</span> (what) is said “shto”.</p>",
+I:[["l","Ж ж","zh","The j in Portuguese “janela”."],["l","Ш ш","sh","The ch in “chave”, tongue further back."],["l","Щ щ","shch","A long, soft sh."],["l","Ч ч","ch","As in “church”. Always soft."],["l","Ц ц","ts","As in “pizza”."],["l","Ы ы","ɨ","Say “i” with your tongue pulled back."],["l","Э э","e (open)","As in Portuguese “é”."],["l","Ю ю","yu",""],["l","Я я","ya","On its own it means “I”."],["l","Ь ь","soft sign","No sound. Softens the consonant before it."],["l","Ъ ъ","hard sign","No sound. A small break: подъе́зд."],
+["w","я","I",""],["w","ты","you (informal)",""],["w","мы","we",""],["w","вы","you (formal / plural)",""],["w","э`то","this / it is / that is",""],["w","чай","tea",""],["w","что","what","Said “shto”."],["w","жена`","wife",""],["w","шко`ла","school",""],["w","центр","centre",""],["w","сыр","cheese",""],["w","юг","south",""],["w","день","day","Soft н at the end, close to “nh”."],["w","ночь","night",""],["w","ещё","still / more / else",""],["w","здесь","here","The д is silent: “zdyes”."],["w","сейча`с","now",""],["w","у`лица","street",""],["w","подъе`зд","building entrance","Every Russian apartment block has them."],["w","хорошо`","good / well / OK","Said “kharashó”."]],
+Q:[["Ж sounds like the Portuguese…",["j in “janela”","ch in “chave”","lh in “filho”","nh in “vinho”"],""],["Ш sounds like the Portuguese…",["ch in “chave”","j in “janela”","s in “sol”","z in “zero”"],""],["Ь (soft sign)…",["has no sound; softens the consonant before it","is pronounced “ee”","is a vowel","sounds like b"],""],["что is pronounced…",["shto","chto","kto","chtó with ch as in church"],"One of the few spelling exceptions."]]},
+
+{t:"Stress & sound rules",g:"Read aloud like a Russian: stress, reduction and softness.",
+L:"<p>Russian spelling is fairly regular once you know <b>where the stress falls</b>. The stressed vowel is long and clear. Everything else gets swallowed, much like in European Portuguese, so your ear is already trained for this.</p><ul><li><b>Unstressed о sounds like “a”</b>: <span class='ru'>молоко`</span> → “malakó”.</li><li><b>Unstressed е and я sound like a short “i”</b>: <span class='ru'>сестра`</span> → “sistrá”.</li><li><b>Voiced consonants go voiceless at the end of a word</b>: <span class='ru'>хлеб</span> → “khlep”, <span class='ru'>друг</span> → “druk”.</li><li><b>г in -ого / -его sounds like в</b>: <span class='ru'>его`</span> → “yevó”, <span class='ru'>сего`дня</span> → “sivódnya”.</li></ul><p><b>Hard and soft vowel pairs.</b> Each vowel has a partner that softens the consonant before it:</p><div class='tscroll'><table class='t'><tr><th>Hard</th><td class='ru'>а</td><td class='ru'>о</td><td class='ru'>у</td><td class='ru'>э</td><td class='ru'>ы</td></tr><tr><th>Soft</th><td class='ru'>я</td><td class='ru'>ё</td><td class='ru'>ю</td><td class='ru'>е</td><td class='ru'>и</td></tr></table></div><p>ж, ш, ц are always hard. ч, щ, й are always soft.</p><p><b>Stress is free and can move.</b> It can fall on any syllable and it changes meaning: <span class='ru'>за`мок</span> (castle) vs <span class='ru'>замо`к</span> (lock). That's why every word in this course carries its stress mark. Say words out loud as you review them.</p>",
+I:[["r","How does unstressed О sound?","Like “a”: молоко́ → “malakó”","Called akanye. Only the stressed о is a real “o”."],
+["r","How do unstressed Е and Я sound?","Like a short “i”: сестра́ → “sistrá”, язы́к → “yizýk”","Called ikanye."],
+["r","What happens to б, в, г, д, ж, з at the END of a word?","They go voiceless: хлеб → “khlep”, год → “got”, друг → “druk”",""],
+["r","How is г pronounced in the endings -ого / -его?","As в: его́ → “yevó”, сего́дня → “sivódnya”",""],
+["r","What are the vowel pairs (hard / soft)?","а/я · о/ё · у/ю · э/е · ы/и","The soft vowel softens the consonant before it."],
+["r","Which consonants are ALWAYS hard?","ж, ш, ц","So жи sounds “zhy” and ши sounds “shy”."],
+["r","Which consonants are ALWAYS soft?","ч, щ, й",""],
+["r","Why learn every word with its stress?","Stress can fall anywhere, changes the vowels, and can change meaning: за́мок (castle) vs замо́к (lock)",""],
+["w","молоко`","milk","Said “malakó”."],["w","хлеб","bread","Said “khlep”."],["w","спаси`бо","thank you","Said “spasíba”."],["w","пожа`луйста","please / you're welcome","Said “pazhálsta”."],["w","до`брый","kind / good",""],["w","язы`к","language / tongue",""],["w","его`","his / him","Said “yevó”."],["w","сего`дня","today","Said “sivódnya”."],["w","Росси`я","Russia",""],["w","ру`сский","Russian (adj.)",""],["w","челове`к","person",""]],
+Q:[["How is молоко́ pronounced?",["malakó","molokó","mólako","molóko"],"Only the stressed о stays “o”."],["How is сего́дня pronounced?",["sivódnya","segódnya","sigodnyá","sevodnyá"],"г → в, unstressed е → i."],["хлеб is pronounced…",["khlep","khleb","hleb with a silent h","khlev"],"Final б goes voiceless."],["Which pair is hard / soft?",["у / ю","у / ы","о / у","а / э"],""]]},
+
+/* ---------- STAGE 2 ---------- */
+{t:"Hello, my name is…",g:"Greet people politely and introduce yourself.",
+L:"<p>Russian has two “you”s, like Portuguese <i>tu</i> and <i>você/o senhor</i>:</p><ul><li><span class='ru'>ты</span> for friends, family, children and people your age in casual settings.</li><li><span class='ru'>вы</span> for strangers, professors, older people, and anyone in more than one.</li></ul><p>Match your greeting to the one you'd use: <span class='ru'>здра`вствуйте</span> goes with вы, <span class='ru'>приве`т</span> with ты. The first в in здравствуйте is silent: “zdrástvuyte”.</p><p><span class='ru'>Меня` зову`т Рена`то</span> literally means “they call me Renato”. <span class='ru'>меня`</span> is “me”, not “my”. You'll meet this again with the cases.</p><p><span class='ru'>Как дела`?</span> (how are things?) is for friends. Russians often answer honestly, so <span class='ru'>норма`льно</span> (fine) is the most common reply, not “great”.</p>",
+I:[["w","здра`вствуйте","hello (formal)","Said “zdrástvuyte”, first в silent."],["w","до свида`ния","goodbye (formal)",""],["w","до`брое у`тро","good morning",""],["w","до`брый день","good afternoon / hello",""],["w","до`брый ве`чер","good evening",""],["w","споко`йной но`чи","good night",""],["w","извини`те","excuse me / sorry (formal)",""],["w","отли`чно","excellent","Also the top school grade: 5."],["w","норма`льно","fine / OK",""],["w","пло`хо","badly",""],["w","о`чень","very",""],
+["s","Как дела`?","How are you? (informal)",""],["s","Меня` зову`т Рена`то.","My name is Renato.","Literally: they call me Renato."],["s","Как вас зову`т?","What's your name? (formal)",""],["s","Как тебя` зову`т?","What's your name? (informal)",""],["s","О`чень прия`тно.","Nice to meet you.",""],["s","Я из Португа`лии.","I'm from Portugal.",""],["s","Отку`да вы?","Where are you from? (formal)",""],["s","Всё хорошо`.","Everything's fine.",""]],
+Q:[["You meet your professor. You say…",["Здравствуйте!","Привет!","Пока!","Спокойной ночи!"],"Formal situation: здравствуйте."],["«Меня зовут…» literally means…",["They call me…","My name is…","I call myself…","I am called by…"],""],["Which question is informal?",["Как тебя зовут?","Как вас зовут?","Откуда вы?","Здравствуйте!"],"тебя ↔ ты; вас ↔ вы."]]},
+
+{t:"Who is this?",g:"Make simple sentences with no verb “to be”.",
+L:"<p>Good news: in the present tense Russian drops “to be”. You just put the words next to each other.</p><ul><li><span class='ru'>Я студе`нт.</span> I (am a) student.</li><li><span class='ru'>Он врач.</span> He (is a) doctor.</li><li>When both sides are nouns, writing often uses a dash: <span class='ru'>Москва` — столи`ца Росси`и.</span></li></ul><p>There are no articles either. No “a”, no “the”.</p><p><b>Questions</b> have the same word order as statements. Only your voice rises on the key word: <span class='ru'>Она` студе`нтка?</span> Is she a student?</p><p><b>Negation</b>: put <span class='ru'>не</span> right before the word you deny: <span class='ru'>Он не врач.</span></p><p><b>Things have gender too</b>, so “it” is он, она` or оно` depending on the noun: <span class='ru'>Где метро`? — Вот оно`!</span> (метро is neuter).</p>",
+I:[["w","оно`","it (neuter)",""],["w","они`","they",""],["w","кто","who","Said “kto”."],["w","не","not",""],["w","где","where",""],["w","тут","here","Same as здесь, more casual."],["w","студе`нт","student (male)",""],["w","студе`нтка","student (female)",""],["w","врач","doctor",""],["w","учи`тель","teacher",""],["w","инжене`р","engineer",""],["w","подру`га","friend (female)",""],["w","па`па","dad","Masculine, even though it ends in -а."],
+["s","Я студе`нт.","I'm a student.",""],["s","Кто э`то? — Э`то Ма`ша.","Who is this? — This is Masha.",""],["s","Он не врач.","He's not a doctor.",""],["s","Где метро`? — Вот оно`!","Where's the metro? — There it is!",""],["s","Москва` — столи`ца Росси`и.","Moscow is the capital of Russia.",""],["s","Она` студе`нтка?","Is she a student?","Same word order; the voice rises on студентка."]],
+Q:[["How do you say “I am a student”?",["Я студент.","Я есть студент.","Я быть студент.","Я это студент."],"No verb “to be” in the present."],["Где стол? — Вот ___!",["он","она","оно","они"],"стол is masculine."],["«кто» means…",["who","what","where","how"],""]]},
+
+{t:"Gender & my things",g:"Tell a noun's gender, make plurals, use my / your / our.",
+L:"<p>Every noun is masculine, feminine or neuter, and you can almost always tell from the ending:</p><div class='tscroll'><table class='t'><tr><th>Ending</th><th>Gender</th><th>Examples</th></tr><tr><td>consonant</td><td>masculine</td><td class='ru'>стол, дом, телефо`н</td></tr><tr><td>-а, -я</td><td>feminine</td><td class='ru'>кни`га, семья`</td></tr><tr><td>-о, -е</td><td>neuter</td><td class='ru'>окно`, мо`ре</td></tr><tr><td>-ь</td><td>either: learn it</td><td class='ru'>день (m.), ночь (f.)</td></tr></table></div><p>Men ending in -а stay masculine: <span class='ru'>па`па</span>.</p><p><b>Plurals</b>: masculine and feminine add <b>-ы</b>, or <b>-и</b> after к, г, х, ж, ш, ч, щ (Russian never writes ы after those seven letters). Neuter -о becomes <b>-а</b>. The stress often moves: <span class='ru'>окно` → о`кна</span>.</p><p><b>Possessives agree with the thing owned</b>, not the owner: <span class='ru'>мой телефо`н, моя` су`мка, моё окно`, мои` ключи`</span>. The words for his, her and their never change: <span class='ru'>его`, её, их</span>.</p>",
+I:[["r","Gender of a noun ending in a consonant (стол, дом)?","Masculine",""],["r","Gender of a noun ending in -а / -я (кни́га, семья́)?","Feminine (except male people: па́па)",""],["r","Gender of a noun ending in -о / -е (окно́, мо́ре)?","Neuter",""],["r","Gender of a noun ending in -ь?","Either: день is masculine, ночь is feminine. Learn each one.",""],["r","Plural of стол, кни́га, ма́ма?","-ы, but -и after к г х ж ш ч щ: столы́, кни́ги, ма́мы",""],["r","Plural of окно́, сло́во?","-а, and the stress often moves: о́кна, слова́",""],
+["w","стол","table",""],["w","стул","chair",""],["w","кни`га","book",""],["w","окно`","window",""],["w","маши`на","car",""],["w","су`мка","bag",""],["w","ключ","key",""],["w","телефо`н","phone",""],["w","кварти`ра","apartment / flat",""],["w","ко`мната","room",""],["w","письмо`","letter (mail)",""],
+["w","мой · моя` · моё · мои`","my (m. · f. · n. · pl.)",""],["w","твой · твоя` · твоё · твои`","your (informal)",""],["w","наш · на`ша · на`ше · на`ши","our",""],["w","ваш · ва`ша · ва`ше · ва`ши","your (formal / plural)",""],["w","его` · её · их","his · her · their","These never change."],
+["s","Э`то мой телефо`н.","This is my phone.",""],["s","Где моя` су`мка?","Where is my bag?",""],["s","Э`то на`ша кварти`ра.","This is our apartment.",""],["s","Где мои` ключи`?","Where are my keys?",""]],
+Q:[["Gender of «машина»?",["feminine","masculine","neuter","it varies"],""],["___ телефон (my)",["мой","моя","моё","мои"],"телефон is masculine."],["Plural of «книга»",["книги","книгы","книга","книгов"],"Never ы after г."],["Gender of «окно»",["neuter","feminine","masculine","plural"],""]]},
+
+{t:"Numbers & questions",g:"Count to twenty and ask when, why, how much.",
+L:"<p>Learn 0–10 by heart first. Everything else is built from them.</p><div class='tscroll'><table class='t'><tr><td>0 <span class='ru'>ноль</span></td><td>1 <span class='ru'>оди`н</span></td><td>2 <span class='ru'>два</span></td><td>3 <span class='ru'>три</span></td></tr><tr><td>4 <span class='ru'>четы`ре</span></td><td>5 <span class='ru'>пять</span></td><td>6 <span class='ru'>шесть</span></td><td>7 <span class='ru'>семь</span></td></tr><tr><td>8 <span class='ru'>во`семь</span></td><td>9 <span class='ru'>де`вять</span></td><td>10 <span class='ru'>де`сять</span></td><td>20 <span class='ru'>два`дцать</span></td></tr></table></div><p><b>11–19</b> are “number on ten”: <span class='ru'>пять + на + дцать = пятна`дцать</span>. The stress falls on -на- except in <span class='ru'>оди`ннадцать</span> and <span class='ru'>четы`рнадцать</span>.</p><p>“One” and “two” agree with gender: <span class='ru'>оди`н брат, одна` сестра`, одно` окно`</span>; <span class='ru'>два бра`та, две сестры`</span>.</p><p>Question words go first and the rest stays in normal order: <span class='ru'>Когда` ле`кция?</span> When is the lecture?</p>",
+I:[["w","ноль","zero",""],["w","оди`н","one","одна́ (f.), одно́ (n.)"],["w","два","two","две with feminine nouns."],["w","три","three",""],["w","четы`ре","four",""],["w","пять","five",""],["w","шесть","six",""],["w","семь","seven",""],["w","во`семь","eight",""],["w","де`вять","nine",""],["w","де`сять","ten",""],
+["v","оди`ннадцать","11",""],["v","двена`дцать","12",""],["v","трина`дцать","13",""],["v","четы`рнадцать","14",""],["v","пятна`дцать","15",""],["v","шестна`дцать","16",""],["v","семна`дцать","17",""],["v","восемна`дцать","18",""],["v","девятна`дцать","19",""],["v","два`дцать","20",""],
+["r","How are 11–19 built?","number + на + дцать (“on ten”): пятна́дцать = five on ten","Stress on -на- except оди́ннадцать, четы́рнадцать."],["r","How does “one” change with gender?","оди́н (m.), одна́ (f.), одно́ (n.)",""],
+["w","когда`","when",""],["w","почему`","why",""],["w","ско`лько","how much / how many",""],["w","како`й","which / what kind of","Changes like an adjective: какая, какое, какие."],
+["s","Ско`лько?","How much?",""],["s","Когда` ле`кция?","When is the lecture?",""],["s","Почему` нет?","Why not?",""]],
+Q:[["«семь» is…",["7","6","8","9"],""],["«пятнадцать» is…",["15","5","50","25"],""],["«почему» means…",["why","when","how many","which"],""]]},
+
+{t:"Describing things",g:"Make adjectives agree and name colours.",
+L:"<p>Adjectives agree with their noun in gender and number:</p><div class='tscroll'><table class='t'><tr><th>m.</th><th>f.</th><th>n.</th><th>pl.</th></tr><tr><td class='ru'>но`вый</td><td class='ru'>но`вая</td><td class='ru'>но`вое</td><td class='ru'>но`вые</td></tr><tr><td class='ru'>большо`й</td><td class='ru'>больша`я</td><td class='ru'>большо`е</td><td class='ru'>больши`е</td></tr><tr><td class='ru'>ру`сский</td><td class='ru'>ру`сская</td><td class='ru'>ру`сское</td><td class='ru'>ру`сские</td></tr></table></div><ul><li>Masculine ends in <b>-ой</b> when the ending is stressed: <span class='ru'>большо`й, молодо`й, плохо`й</span>.</li><li>After к, г, х, ж, ш, ч, щ the ы becomes и: <span class='ru'>ру`сский, хоро`шие</span>.</li></ul><p>No verb is needed: <span class='ru'>Кварти`ра краси`вая.</span> The flat is beautiful.</p><p>Russian has <b>two basic blues</b>: <span class='ru'>си`ний</span> (dark blue) and <span class='ru'>голубо`й</span> (light blue). For Russians they're as different as red and pink.</p>",
+I:[["r","Adjective endings (new): m. · f. · n. · pl.?","но́вый · но́вая · но́вое · но́вые",""],["r","When is the masculine ending -ой instead of -ый?","When the ending is stressed: большо́й, молодо́й, плохо́й",""],["r","After к г х ж ш ч щ, the ы in an ending becomes…","и: ру́сский, ма́ленький, хоро́шие",""],
+["w","но`вый","new",""],["w","ста`рый","old",""],["w","большо`й","big",""],["w","ма`ленький","small",""],["w","хоро`ший","good",""],["w","плохо`й","bad",""],["w","краси`вый","beautiful",""],["w","интере`сный","interesting",""],["w","молодо`й","young",""],["w","кра`сный","red",""],["w","си`ний","dark blue",""],["w","голубо`й","light blue",""],["w","бе`лый","white",""],["w","чёрный","black",""],["w","зелёный","green",""],["w","жёлтый","yellow",""],["w","португа`льский","Portuguese (adj.)",""],
+["s","Э`то но`вая маши`на.","This is a new car.",""],["s","Кварти`ра о`чень краси`вая.","The apartment is very beautiful.",""],["s","Мой телефо`н ста`рый.","My phone is old.",""],["s","Каки`е интере`сные кни`ги!","What interesting books!",""]],
+Q:[["___ машина (new)",["новая","новый","новое","новые"],"машина is feminine."],["«голубой» is…",["light blue","dark blue","green","grey"],"синий is dark blue."],["«большой дом» means…",["a big house","an old house","a small house","a new house"],""]]},
+
+{t:"Verbs I: I read, you work",g:"Conjugate the most common verb pattern.",
+L:"<p>Russian verbs change their ending for each person. The biggest group follows this pattern:</p><div class='tscroll'><table class='t'><tr><th colspan='4'>рабо`тать (to work)</th></tr><tr><td class='ru'>я</td><td class='ru'>рабо`таю</td><td class='ru'>мы</td><td class='ru'>рабо`таем</td></tr><tr><td class='ru'>ты</td><td class='ru'>рабо`таешь</td><td class='ru'>вы</td><td class='ru'>рабо`таете</td></tr><tr><td class='ru'>он / она`</td><td class='ru'>рабо`тает</td><td class='ru'>они`</td><td class='ru'>рабо`тают</td></tr></table></div><p>Drop -ть, add the endings. Because the ending shows the person, Russians sometimes drop the pronoun: <span class='ru'>Зна`ю.</span> (I know.)</p><p>Two useful verbs have the same endings on a changed stem, with stress on the ending: <span class='ru'>жить → живу`, живёшь…</span> and <span class='ru'>писа`ть → пишу`, пи`шешь…</span></p><p>Russian has one present tense for both “I read” and “I'm reading”.</p>",
+I:[["r","Conjugate рабо́тать (to work)","рабо́таю, рабо́таешь, рабо́тает, рабо́таем, рабо́таете, рабо́тают",""],["r","Present endings of group I","-ю/-у, -ешь, -ет, -ем, -ете, -ют/-ут",""],["r","Conjugate жить (to live)","живу́, живёшь, живёт, живём, живёте, живу́т",""],["r","Conjugate писа́ть (to write)","пишу́, пи́шешь, пи́шет, пи́шем, пи́шете, пи́шут","с becomes ш everywhere."],
+["w","рабо`тать","to work",""],["w","чита`ть","to read",""],["w","знать","to know",""],["w","понима`ть","to understand",""],["w","де`лать","to do / make",""],["w","отдыха`ть","to rest / relax",""],["w","игра`ть","to play",""],["w","слу`шать","to listen",""],["w","ду`мать","to think",""],["w","жить","to live",""],["w","писа`ть","to write",""],
+["s","Я не понима`ю.","I don't understand.",""],["s","Я не зна`ю.","I don't know.",""],["s","Что ты де`лаешь?","What are you doing?",""],["s","Я чита`ю.","I'm reading.",""],["s","Где ты живёшь?","Where do you live?",""],["s","Я живу` здесь.","I live here.",""],["s","Мы рабо`таем сего`дня.","We're working today.",""]],
+Q:[["ты ___ (работать)",["работаешь","работает","работаю","работаете"],""],["они ___ (читать)",["читают","читает","читаем","читаешь"],""],["«Я живу» means…",["I live","I write","I know","I work"],""]]},
+
+{t:"Verbs II: I speak, I want",g:"Conjugate the second pattern and the key irregulars.",
+L:"<p>The second group swaps -е- for -и-:</p><div class='tscroll'><table class='t'><tr><th colspan='4'>говори`ть (to speak)</th></tr><tr><td class='ru'>я</td><td class='ru'>говорю`</td><td class='ru'>мы</td><td class='ru'>говори`м</td></tr><tr><td class='ru'>ты</td><td class='ru'>говори`шь</td><td class='ru'>вы</td><td class='ru'>говори`те</td></tr><tr><td class='ru'>он / она`</td><td class='ru'>говори`т</td><td class='ru'>они`</td><td class='ru'>говоря`т</td></tr></table></div><p>In the я-form some consonants change or gain an л: <span class='ru'>люби`ть → люблю`, ви`деть → ви`жу, спать → сплю</span>. The other forms stay regular: <span class='ru'>лю`бишь, ви`дишь, спишь</span>.</p><p>Two irregulars you'll use every day:</p><ul><li><span class='ru'>хоте`ть</span> (want): <span class='ru'>хочу`, хо`чешь, хо`чет, хоти`м, хоти`те, хотя`т</span></li><li><span class='ru'>мочь</span> (can): <span class='ru'>могу`, мо`жешь, мо`жет, мо`жем, мо`жете, мо`гут</span></li></ul><p>“I speak Russian” uses an adverb: <span class='ru'>говорю` по-ру`сски</span>.</p>",
+I:[["r","Conjugate говори́ть","говорю́, говори́шь, говори́т, говори́м, говори́те, говоря́т",""],["r","Present endings of group II","-ю/-у, -ишь, -ит, -им, -ите, -ят/-ат",""],["r","Conjugate хоте́ть (to want)","хочу́, хо́чешь, хо́чет, хоти́м, хоти́те, хотя́т",""],["r","Conjugate мочь (can)","могу́, мо́жешь, мо́жет, мо́жем, мо́жете, мо́гут",""],["r","я-form of люби́ть, ви́деть, спать?","люблю́, ви́жу, сплю (only the я-form changes)",""],
+["w","говори`ть","to speak / say",""],["w","смотре`ть","to watch / look",""],["w","люби`ть","to love / like",""],["w","звони`ть","to call (phone)",""],["w","учи`ть","to learn / study (something)",""],["w","по`мнить","to remember",""],["w","ви`деть","to see",""],["w","хоте`ть","to want",""],["w","мочь","can / to be able to",""],["w","спать","to sleep",""],["w","немно`го","a little",""],["w","по-ру`сски","in Russian",""],
+["s","Я немно`го говорю` по-ру`сски.","I speak a little Russian.",""],["s","Вы говори`те по-англи`йски?","Do you speak English?",""],["s","Я хочу` ко`фе.","I want coffee.",""],["s","Я не могу`.","I can't.",""],["s","Повтори`те, пожа`луйста.","Repeat, please.",""],["s","Я учу` ру`сский язы`к.","I'm learning Russian.",""]],
+Q:[["я ___ (любить)",["люблю","любю","любишь","любит"],""],["вы ___ (хотеть)",["хотите","хочете","хочешь","хотят"],""],["«Я не могу» means…",["I can't","I don't want","I don't know","I don't see"],""]]},
+
+/* ---------- STAGE 3 ---------- */
+{t:"Where? The prepositional case",g:"Say where things and people are.",
+L:"<p>Russian nouns change their ending to show their job in the sentence. There are <b>six cases</b>. You'll learn them one at a time, most useful first:</p><div class='tscroll'><table class='t'><tr><th>Case</th><th>Job</th><th>Question</th></tr><tr><td>Nominative</td><td>subject</td><td class='ru'>кто? что?</td></tr><tr><td>Prepositional</td><td>location, “about”</td><td class='ru'>где? о чём?</td></tr><tr><td>Accusative</td><td>direct object, direction</td><td class='ru'>что? куда`?</td></tr><tr><td>Genitive</td><td>“of”, absence, quantity</td><td class='ru'>чего`? кого`?</td></tr><tr><td>Dative</td><td>“to / for” someone</td><td class='ru'>кому`?</td></tr><tr><td>Instrumental</td><td>“with”, “by”, “as”</td><td class='ru'>кем? чем?</td></tr></table></div><p><b>Prepositional</b> answers <span class='ru'>где?</span> (where?) after <span class='ru'>в</span> (in) or <span class='ru'>на</span> (on / at). The ending is almost always <b>-е</b>: <span class='ru'>Москва` → в Москве`, парк → в па`рке</span>. Nouns in -ия and feminine -ь take <b>-и</b>: <span class='ru'>в Росси`и, на пло`щади</span>.</p><p><b>в or на?</b> в = inside. на = on a surface, and with events and some places: <span class='ru'>на рабо`те, на ле`кции, на у`лице, на вокза`ле</span>. Learn them as chunks.</p><p>With <span class='ru'>о</span> it means “about”: <span class='ru'>о рабо`те</span>.</p>",
+I:[["r","Where? (в / на + prepositional): the usual ending","-е: Москва́ → в Москве́, парк → в па́рке, стол → на столе́",""],["r","Prepositional of nouns in -ия and feminine -ь","-ии / -и: в Росси́и, на пло́щади",""],["r","в or на?","в = inside; на = on a surface, and with events or open places: на рабо́те, на ле́кции, на у́лице",""],["r","о + prepositional means…","about: о рабо́те, о чём?",""],
+["w","до`ма","at home",""],["w","на рабо`те","at work",""],["w","в университе`те","at university",""],["w","в магази`не","in the shop",""],["w","в библиоте`ке","at the library",""],["w","на у`лице","outside / in the street",""],["w","в па`рке","in the park",""],["w","в це`нтре","in the centre",""],["w","на вокза`ле","at the train station",""],["w","в Росси`и","in Russia",""],["w","в Португа`лии","in Portugal",""],["w","на ле`кции","at a lecture",""],
+["s","Где ты? — Я до`ма.","Where are you? — I'm at home.",""],["s","Он на рабо`те.","He's at work.",""],["s","Я живу` в це`нтре.","I live in the centre.",""],["s","Кни`га на столе`.","The book is on the table.",""],["s","О чём ты ду`маешь?","What are you thinking about?",""],["s","Мы в университе`те.","We're at university.",""]],
+Q:[["Я живу в ___ (Москва)",["Москве","Москва","Москву","Москвы"],""],["Он ___ работе.",["на","в","о","у"],"на работе is a fixed chunk."],["Мы в ___ (Россия)",["России","Россие","Россию","Россия"],"-ия → -ии."],["«О чём ты думаешь?» means…",["What are you thinking about?","Where are you thinking?","Why are you thinking?","Who are you thinking of?"],""]]},
+
+{t:"What? The accusative case",g:"Eat, drink, buy and see things.",
+L:"<p>The <b>accusative</b> marks the direct object: the thing you read, drink, buy or see.</p><div class='tscroll'><table class='t'><tr><th>Noun</th><th>Change</th><th>Example</th></tr><tr><td>feminine -а / -я</td><td>-у / -ю</td><td class='ru'>Я чита`ю кни`гу.</td></tr><tr><td>masculine thing, neuter</td><td>no change</td><td class='ru'>Я ви`жу стол / окно`.</td></tr><tr><td>masculine person or animal</td><td>-а / -я</td><td class='ru'>Я ви`жу бра`та.</td></tr><tr><td>feminine -ь</td><td>no change</td><td class='ru'>Я люблю` ночь.</td></tr></table></div><p>Two irregular food verbs:</p><ul><li><span class='ru'>есть</span> (eat): <span class='ru'>ем, ешь, ест, еди`м, еди`те, едя`т</span></li><li><span class='ru'>пить</span> (drink): <span class='ru'>пью, пьёшь, пьёт, пьём, пьёте, пьют</span></li></ul><p>Watch the stress in <span class='ru'>вода` → во`ду</span>. And <span class='ru'>ко`фе</span> is masculine, although it ends in -е. Russians argue about this.</p>",
+I:[["r","Accusative of feminine -а / -я","-у / -ю: кни́га → кни́гу",""],["r","Accusative of masculine things and neuter nouns","No change: Я ви́жу стол / окно́",""],["r","Accusative of masculine people and animals","Add -а / -я: брат → Я ви́жу бра́та",""],["r","Conjugate есть (to eat)","ем, ешь, ест, еди́м, еди́те, едя́т",""],["r","Conjugate пить (to drink)","пью, пьёшь, пьёт, пьём, пьёте, пьют",""],
+["w","есть","to eat",""],["w","пить","to drink",""],["w","покупа`ть","to buy",""],["w","вода`","water","Accusative: во́ду."],["w","ко`фе","coffee","Masculine!"],["w","мя`со","meat",""],["w","ры`ба","fish",""],["w","я`блоко","apple",""],["w","о`вощи","vegetables",""],["w","пи`во","beer",""],["w","вино`","wine",""],["w","за`втрак","breakfast",""],["w","обе`д","lunch",""],["w","у`жин","dinner",""],["w","му`зыка","music",""],["w","фильм","film",""],
+["s","Я пью во`ду.","I'm drinking water.",""],["s","Я чита`ю кни`гу.","I'm reading a book.",""],["s","Что ты ешь?","What are you eating?",""],["s","Я ем ры`бу.","I'm eating fish.",""],["s","Я люблю` му`зыку.","I love music.",""],["s","Мы смо`трим фильм.","We're watching a film.",""],["s","Я ви`жу ма`му.","I see mom.",""]],
+Q:[["Я читаю ___ (книга)",["книгу","книга","книге","книги"],""],["Я вижу ___ (брат)",["брата","брат","брату","брате"],"Male people take -а."],["Я пью ___ (вода)",["воду","вода","воде","воды"],""],["«кофе» is…",["masculine","feminine","neuter","plural"],""]]},
+
+{t:"I have: у меня есть",g:"Say what you have and don't have.",
+L:"<p>Russian has no everyday verb for “to have”. It says “by me there is”:</p><p><span class='ru'>У меня` есть брат.</span> I have a brother.</p><div class='tscroll'><table class='t'><tr><td class='ru'>у меня`</td><td>I have</td><td class='ru'>у нас</td><td>we have</td></tr><tr><td class='ru'>у тебя`</td><td>you have</td><td class='ru'>у вас</td><td>you have</td></tr><tr><td class='ru'>у него` / у неё</td><td>he / she has</td><td class='ru'>у них</td><td>they have</td></tr></table></div><p><span class='ru'>у</span> takes the <b>genitive</b>. So does <span class='ru'>нет</span> (there is no). Genitive singular endings:</p><ul><li>masculine and neuter: <b>-а / -я</b> (<span class='ru'>бра`та</span>)</li><li>feminine: <b>-ы / -и</b> (<span class='ru'>маши`ны, семьи`</span>)</li></ul><p><span class='ru'>У меня` нет маши`ны.</span> I don't have a car. <span class='ru'>вре`мя</span> (time) is irregular: <span class='ru'>нет вре`мени</span>.</p><p>Drop <span class='ru'>есть</span> when the thing's existence is obvious and you're describing it: <span class='ru'>У меня` больша`я семья`.</span></p>",
+I:[["r","How do you say “I have”?","У меня́ есть… (literally “by me there is”)",""],["r","у + pronoun forms","у меня́, у тебя́, у него́, у неё, у нас, у вас, у них",""],["r","Genitive singular endings","m./n.: -а / -я · f.: -ы / -и","вре́мя → вре́мени is irregular."],["r","“I don't have / there is no…”","нет + genitive: У меня́ нет маши́ны.",""],
+["w","брат","brother",""],["w","мать","mother","ма́ма is everyday; мать is neutral/formal."],["w","оте`ц","father",""],["w","роди`тели","parents",""],["w","сын","son",""],["w","дочь","daughter",""],["w","семья`","family",""],["w","де`ньги","money","Always plural."],["w","вре`мя","time","Neuter, despite -я."],["w","вопро`с","question",""],["w","иде`я","idea",""],["w","соба`ка","dog",""],["w","ко`шка","cat (female / general)",""],
+["s","У меня` есть брат.","I have a brother.",""],["s","У тебя` есть вре`мя?","Do you have time?",""],["s","У меня` нет вре`мени.","I don't have time.",""],["s","У неё есть соба`ка.","She has a dog.",""],["s","У нас нет де`нег.","We have no money.",""],["s","У вас есть вопро`сы?","Do you have any questions?",""]],
+Q:[["“I have a car”",["У меня есть машина.","Я имею машина.","Мне есть машина.","У я есть машина."],""],["У меня нет ___ (машина)",["машины","машина","машину","машине"],"нет + genitive."],["«у неё» means…",["she has / at her place","he has","they have","you have"],""]]},
+
+{t:"Days & time",g:"Talk about when: days, parts of the day, the clock.",
+L:"<p>Days of the week are not capitalised. To say “on Monday”, use <span class='ru'>в</span> + accusative:</p><p><span class='ru'>в понеде`льник, во вто`рник, в сре`ду, в четве`рг, в пя`тницу, в суббо`ту, в воскресе`нье</span></p><p>Note <span class='ru'>среда` → в сре`ду</span>: the stress jumps.</p><p>Parts of the day are single words: <span class='ru'>у`тром, днём, ве`чером, но`чью</span>.</p><p><b>Telling time</b> follows the number rule you'll use everywhere:</p><div class='tscroll'><table class='t'><tr><td>1</td><td class='ru'>час</td><td>nominative singular</td></tr><tr><td>2, 3, 4</td><td class='ru'>два часа`</td><td>genitive singular</td></tr><tr><td>5–20</td><td class='ru'>пять часо`в</td><td>genitive plural</td></tr></table></div><p><span class='ru'>никогда`</span> (never) needs <span class='ru'>не</span> too. Russian likes double negatives: <span class='ru'>Я никогда` не пью ко`фе.</span></p>",
+I:[["w","понеде`льник","Monday",""],["w","вто`рник","Tuesday",""],["w","среда`","Wednesday","в сре́ду"],["w","четве`рг","Thursday",""],["w","пя`тница","Friday",""],["w","суббо`та","Saturday",""],["w","воскресе`нье","Sunday",""],["w","за`втра","tomorrow",""],["w","вчера`","yesterday",""],["w","у`тром","in the morning",""],["w","днём","in the afternoon",""],["w","ве`чером","in the evening",""],["w","но`чью","at night",""],["w","всегда`","always",""],["w","ча`сто","often",""],["w","иногда`","sometimes",""],["w","никогда` не","never",""],["w","неде`ля","week",""],["w","час","hour / one o'clock",""],
+["r","“On Monday, on Wednesday…”","в + accusative: в понеде́льник, в сре́ду, в пя́тницу",""],["r","1 / 2–4 / 5+ o'clock","час · два часа́ · пять часо́в",""],["r","The number rule for nouns after numbers","1 → nom. sg · 2–4 → gen. sg · 5–20 → gen. pl","Works for hours, roubles, years, everything."],
+["s","Кото`рый час?","What time is it?",""],["s","Сейча`с три часа`.","It's three o'clock.",""],["s","В суббо`ту я отдыха`ю.","On Saturday I rest.",""],["s","За`втра я рабо`таю.","Tomorrow I'm working.",""],["s","Я никогда` не пью ко`фе ве`чером.","I never drink coffee in the evening.",""]],
+Q:[["«пятница» is…",["Friday","Thursday","fifth","Saturday"],""],["“on Wednesday”",["в среду","в среда","в среде","на среду"],""],["Сейчас пять ___",["часов","часа","час","часы"],"5+ → genitive plural."],["«никогда» needs…",["не before the verb","nothing else","нет after the verb","ни before it"],""]]},
+
+{t:"Numbers & money",g:"Read prices and pay for things.",
+L:"<p>Tens and hundreds, recognition only. You'll see them on price tags far more than you'll say them:</p><div class='tscroll'><table class='t'><tr><td>30 <span class='ru'>три`дцать</span></td><td>40 <span class='ru'>со`рок</span></td><td>50 <span class='ru'>пятьдеся`т</span></td><td>60 <span class='ru'>шестьдеся`т</span></td></tr><tr><td>70 <span class='ru'>се`мьдесят</span></td><td>80 <span class='ru'>во`семьдесят</span></td><td>90 <span class='ru'>девяно`сто</span></td><td>100 <span class='ru'>сто</span></td></tr><tr><td>200 <span class='ru'>две`сти</span></td><td>300 <span class='ru'>три`ста</span></td><td>500 <span class='ru'>пятьсо`т</span></td><td>1000 <span class='ru'>ты`сяча</span></td></tr></table></div><p>Compound numbers are just stacked: 245 = <span class='ru'>две`сти со`рок пять</span>.</p><p><b>The number rule again</b>, now with money. The <b>last word</b> of the number decides:</p><ul><li><span class='ru'>оди`н рубль, два`дцать оди`н рубль</span></li><li><span class='ru'>два рубля`, два`дцать три рубля`</span></li><li><span class='ru'>пять рубле`й, оди`ннадцать рубле`й</span> (11–14 always take the 5+ form)</li></ul><p><span class='ru'>е`вро</span> never changes.</p>",
+I:[["v","три`дцать","30",""],["v","со`рок","40",""],["v","пятьдеся`т","50",""],["v","шестьдеся`т","60",""],["v","се`мьдесят","70",""],["v","во`семьдесят","80",""],["v","девяно`сто","90",""],["v","сто","100",""],["v","две`сти","200",""],["v","три`ста","300",""],["v","пятьсо`т","500",""],["v","ты`сяча","1000",""],
+["r","1 / 2–4 / 5+ roubles","оди́н рубль · два рубля́ · пять рубле́й",""],["r","Which form do 11–14 take?","Always the 5+ form: оди́ннадцать рубле́й",""],["r","21, 22, 25 roubles?","The last word decides: два́дцать оди́н рубль, два́дцать два рубля́, два́дцать пять рубле́й",""],
+["w","рубль","rouble",""],["w","е`вро","euro","Never changes."],["w","до`рого","expensive (it's)",""],["w","дёшево","cheap (it's)",""],["w","сли`шком","too (much)",""],["w","сто`ить","to cost",""],
+["s","Ско`лько э`то сто`ит?","How much does this cost?",""],["s","Сто рубле`й.","A hundred roubles.",""],["s","Э`то сли`шком до`рого.","That's too expensive.",""],["s","Два е`вро.","Two euros.",""]],
+Q:[["«сорок» is…",["40","14","400","4"],""],["23 roubles",["двадцать три рубля","двадцать три рублей","двадцать три рубль","двадцать три рубли"],"Last word три → 2–4 form."],["«дёшево» means…",["cheap","expensive","too much","free"],""]]},
+
+{t:"Yesterday: the past tense",g:"Talk about what happened.",
+L:"<p>The easiest tense in Russian. Take the infinitive, drop -ть, add:</p><div class='tscroll'><table class='t'><tr><th>m.</th><th>f.</th><th>n.</th><th>pl.</th></tr><tr><td class='ru'>чита`л</td><td class='ru'>чита`ла</td><td class='ru'>чита`ло</td><td class='ru'>чита`ли</td></tr></table></div><p>It agrees with <b>gender and number, not person</b>. A man says <span class='ru'>я чита`л</span>, a woman says <span class='ru'>я чита`ла</span>. <span class='ru'>вы</span> always takes the plural, even for one person.</p><p>“To be” comes back in the past: <span class='ru'>был, была`, бы`ло, бы`ли</span>. Note the stress on <span class='ru'>была`</span>, and <span class='ru'>не был, не была`, не` было</span> in the negative.</p><p>A few irregulars: <span class='ru'>мочь → мог, могла`</span>; <span class='ru'>есть → ел, е`ла</span>; <span class='ru'>идти` → шёл, шла, шли</span>.</p><p>Impersonal sentences use the neuter: <span class='ru'>Бы`ло интере`сно.</span> It was interesting.</p>",
+I:[["r","How is the past tense formed?","Stem + -л (m.), -ла (f.), -ло (n.), -ли (pl.)",""],["r","Does the past tense change for я / ты / он?","No. Only for gender and number: я чита́л (man), я чита́ла (woman)",""],["r","Past tense of быть","был, была́, бы́ло, бы́ли",""],["r","Irregular pasts: мочь, есть, идти́","мог, могла́ · ел, е́ла · шёл, шла, шли",""],
+["w","быть","to be",""],["w","ра`ньше","before / earlier",""],["w","неда`вно","recently",""],["w","давно`","long ago / for a long time",""],["w","весь день","all day",""],
+["s","Вчера` я был до`ма.","Yesterday I was at home. (man speaking)",""],["s","Где ты была`?","Where were you? (to a woman)",""],["s","Мы смотре`ли фильм.","We watched a film.",""],["s","Я не знал.","I didn't know. (man speaking)",""],["s","Что вы де`лали вчера`?","What did you do yesterday?",""],["s","Он жил в Москве`.","He lived in Moscow.",""],["s","Бы`ло интере`сно.","It was interesting.",""]],
+Q:[["A woman says: «Я ___ дома.»",["была","был","было","были"],""],["«Мы смотрели» means…",["we watched","we watch","we will watch","we saw each other"],""],["Past of «мочь» (he)",["мог","мочл","можел","могл"],""]]},
+
+{t:"Aspect: done vs doing",g:"Choose between the two verbs Russian has for every action.",
+L:"<p>Most Russian verbs come in <b>pairs</b>. Both mean the same action but look at it differently:</p><ul><li><b>Imperfective</b>: the process, a habit, or the action in general. <span class='ru'>Я чита`л весь день.</span> I was reading all day.</li><li><b>Perfective</b>: one action, completed, with a result. <span class='ru'>Я прочита`л кни`гу.</span> I read (finished) the book.</li></ul><p>Pairs are usually made with a prefix (<span class='ru'>чита`ть / прочита`ть</span>) or a suffix change (<span class='ru'>покупа`ть / купи`ть</span>). A few are unrelated words: <span class='ru'>говори`ть / сказа`ть, брать / взять</span>. Always learn both.</p><p><b>Future tense:</b></p><ul><li>Perfective verbs have no present. Their “present” endings mean the future: <span class='ru'>Я позвоню`.</span> I'll call.</li><li>Imperfective future = <span class='ru'>бу`ду</span> + infinitive: <span class='ru'>Я бу`ду рабо`тать.</span> I'll be working.</li></ul><p>A quick test: if you could add “and finished it” or “once”, choose the perfective.</p>",
+I:[["r","Imperfective vs perfective?","Imperfective = process, habit, repetition. Perfective = one completed action with a result",""],["r","What does a perfective verb with present endings mean?","The future: я прочита́ю = I will read (and finish)",""],["r","Future of imperfective verbs","бу́ду + infinitive: я бу́ду рабо́тать",""],["r","Conjugate бу́ду","бу́ду, бу́дешь, бу́дет, бу́дем, бу́дете, бу́дут",""],
+["w","де`лать / сде`лать","to do (impf. / pf.)",""],["w","чита`ть / прочита`ть","to read (impf. / pf.)",""],["w","писа`ть / написа`ть","to write (impf. / pf.)",""],["w","говори`ть / сказа`ть","to speak / to say (impf. / pf.)",""],["w","покупа`ть / купи`ть","to buy (impf. / pf.)",""],["w","смотре`ть / посмотре`ть","to watch (impf. / pf.)",""],["w","звони`ть / позвони`ть","to call (impf. / pf.)",""],["w","учи`ть / вы`учить","to learn, memorise (impf. / pf.)","вы́- is always stressed in perfectives."],["w","начина`ть / нача`ть","to begin (impf. / pf.)",""],["w","открыва`ть / откры`ть","to open (impf. / pf.)",""],["w","дава`ть / дать","to give (impf. / pf.)",""],["w","брать / взять","to take (impf. / pf.)",""],
+["s","Я прочита`л кни`гу.","I read (finished) the book.",""],["s","Я чита`л весь день.","I was reading all day.",""],["s","За`втра я позвоню`.","I'll call tomorrow.",""],["s","Я бу`ду рабо`тать.","I will be working.",""],["s","Что ты бу`дешь де`лать?","What will you be doing?",""],["s","Я куплю` хлеб.","I'll buy bread.",""]],
+Q:[["“I read the whole book (finished it)”",["Я прочитал книгу.","Я читал книгу.","Я буду читать книгу.","Я читаю книгу."],""],["«Я позвоню» is…",["future: I'll call","present: I'm calling","past: I called","an order"],""],["The future of an imperfective verb uses…",["буду + infinitive","the present endings","past + будет","быть + past"],""],["The perfective of «покупать»",["купить","покупить","выкупать","скупать"],""]]},
+
+/* ---------- STAGE 4 ---------- */
+{t:"Going places",g:"Use the motion verbs: walking vs riding, once vs regularly.",
+L:"<p>English has one “go”. Russian asks two questions first:</p><div class='tscroll'><table class='t'><tr><th></th><th>one direction, now</th><th>round trips, habits</th></tr><tr><th>on foot</th><td class='ru'>идти` (иду`, идёшь)</td><td class='ru'>ходи`ть (хожу`, хо`дишь)</td></tr><tr><th>by transport</th><td class='ru'>е`хать (е`ду, е`дешь)</td><td class='ru'>е`здить (е`зжу, е`здишь)</td></tr></table></div><ul><li><span class='ru'>Я иду` в университе`т.</span> I'm on my way to uni.</li><li><span class='ru'>Я ча`сто хожу` в спортза`л.</span> I often go to the gym.</li></ul><p><b>Где? vs Куда`?</b> Location uses the prepositional (<span class='ru'>в шко`ле</span>). Direction uses the <b>accusative</b> (<span class='ru'>в шко`лу</span>). “Home” also splits: <span class='ru'>до`ма</span> (at home), <span class='ru'>домо`й</span> (homeward).</p><p>Transport: <span class='ru'>на</span> + prepositional: <span class='ru'>на авто`бусе, на метро`</span>. On foot: <span class='ru'>пешко`м</span>.</p>",
+I:[["r","идти́ vs ходи́ть","Both mean go on foot. идти́ = one direction, now. ходи́ть = round trips and habits",""],["r","е́хать vs е́здить","Both mean go by vehicle. е́хать = one direction, now. е́здить = round trips and habits",""],["r","Где? vs Куда́?","Где? (location) → в/на + prepositional. Куда́? (direction) → в/на + accusative: в шко́лу",""],["r","Conjugate идти́ and е́хать","иду́, идёшь … иду́т · е́ду, е́дешь … е́дут",""],
+["w","идти`","to go on foot (now, one way)",""],["w","ходи`ть","to go on foot (regularly)",""],["w","е`хать","to go by transport (now, one way)",""],["w","е`здить","to go by transport (regularly)",""],["w","куда`","where to",""],["w","отку`да","where from",""],["w","домо`й","home (direction)",""],["w","пешко`м","on foot",""],["w","на авто`бусе","by bus",""],["w","на метро`","by metro",""],["w","на маши`не","by car",""],["w","самолёт","plane",""],["w","лете`ть","to fly (лечу́, лети́шь)",""],
+["s","Куда` ты идёшь?","Where are you going?",""],["s","Я иду` домо`й.","I'm going home.",""],["s","За`втра я е`ду в Москву`.","Tomorrow I'm going to Moscow.",""],["s","Я ча`сто хожу` в спортза`л.","I often go to the gym.",""],["s","Мы е`дем на метро`.","We're going by metro.",""],["s","Я иду` на рабо`ту пешко`м.","I'm walking to work.",""]],
+Q:[["“Every day I walk to uni”: Каждый день я ___ в университет.",["хожу","иду","езжу","еду"],"Habit on foot → ходить."],["“Right now I'm driving to Porto”: Сейчас я ___ в Порту.",["еду","езжу","иду","хожу"],"Now, one direction, vehicle → ехать."],["Куда? → “to school”",["в школу","в школе","в школа","на школе"],"Direction → accusative."]]},
+
+{t:"To me: the dative case",g:"Say what you like, need and how old you are.",
+L:"<p>The <b>dative</b> is the “to / for someone” case. Pronouns first, because you'll use them constantly:</p><div class='tscroll'><table class='t'><tr><td class='ru'>я → мне</td><td class='ru'>ты → тебе`</td><td class='ru'>он → ему`</td><td class='ru'>она` → ей</td></tr><tr><td class='ru'>мы → нам</td><td class='ru'>вы → вам</td><td class='ru'>они` → им</td><td></td></tr></table></div><p>Nouns: masculine and neuter <b>-у / -ю</b> (<span class='ru'>бра`ту</span>), feminine <b>-е</b> (<span class='ru'>ма`ме</span>), with -ия and -ь nouns taking <b>-и</b>.</p><p><b>Liking</b> works like Portuguese <i>agradar</i>: the thing pleases you. <span class='ru'>Мне нра`вится Москва`.</span> Plural things take <span class='ru'>нра`вятся</span>.</p><p><b>Needing, allowing</b>: dative + <span class='ru'>ну`жно / на`до / мо`жно / нельзя`</span> + infinitive. <span class='ru'>Мне ну`жно рабо`тать.</span></p><p><b>Feelings and states</b>: dative + an -о word. <span class='ru'>Мне хо`лодно.</span> I'm cold. <span class='ru'>Мне ску`чно.</span> I'm bored.</p><p><b>Age</b>: <span class='ru'>Мне два`дцать лет.</span> The number rule gives <span class='ru'>год / го`да / лет</span>.</p>",
+I:[["r","Dative of я, ты, он, она́, мы, вы, они́","мне, тебе́, ему́, ей, нам, вам, им",""],["r","Dative singular noun endings","m./n.: -у / -ю (бра́ту) · f.: -е (ма́ме); -ия and -ь nouns: -и",""],["r","How does “I like” work?","Мне нра́вится + the thing (sg.) / нра́вятся (pl.). The thing is the subject",""],["r","How do you say your age?","Dative + number + год / го́да / лет: Мне два́дцать лет",""],
+["w","нра`виться","to be liked by (to like)",""],["w","ну`жно","need to / necessary",""],["w","на`до","must / have to",""],["w","мо`жно","may / it's allowed",""],["w","нельзя`","not allowed / impossible",""],["w","помога`ть","to help (+ dative)",""],["w","хо`лодно","cold (it's / I'm)",""],["w","жа`рко","hot (it's / I'm)",""],["w","ску`чно","boring (it's) / bored (I'm)",""],["w","ве`село","fun (it's)",""],["w","тру`дно","difficult (it's)",""],["w","легко`","easy (it's)","Said “lyekhkó”."],
+["s","Мне нра`вится Москва`.","I like Moscow.",""],["s","Мне нра`вятся ко`шки.","I like cats.",""],["s","Ско`лько тебе` лет?","How old are you?",""],["s","Мне два`дцать лет.","I'm twenty.",""],["s","Мне ну`жно рабо`тать.","I need to work.",""],["s","Мо`жно?","May I?",""],["s","Мне хо`лодно.","I'm cold.",""],["s","Я помога`ю бра`ту.","I help my brother.",""]],
+Q:[["“I like films”",["Мне нравятся фильмы.","Я нравлюсь фильмы.","Мне нравится фильмы.","Я нравятся фильмам."],"Plural thing → нравятся."],["“He is 21”: ___ двадцать один год.",["Ему","Он","Его","Им"],""],["Я помогаю ___ (мама)",["маме","маму","мамы","мамой"],"помогать + dative."]]},
+
+{t:"With: the instrumental case",g:"Say with whom, as what, and where things are relative to each other.",
+L:"<p>The <b>instrumental</b> has clear jobs:</p><ul><li>after <span class='ru'>с</span> (with): <span class='ru'>ко`фе с молоко`м, с дру`гом</span></li><li>for professions and roles after <span class='ru'>рабо`тать, быть, стать</span>: <span class='ru'>Он рабо`тает врачо`м.</span></li><li>after <span class='ru'>занима`ться</span> (do, practise) and <span class='ru'>интересова`ться</span> (be interested in)</li><li>after the position words <span class='ru'>над, под, пе`ред, за, ме`жду</span></li></ul><p>Endings: masculine and neuter <b>-ом / -ем</b>, feminine <b>-ой / -ей</b>.</p><div class='tscroll'><table class='t'><tr><td class='ru'>со мной</td><td class='ru'>с тобо`й</td><td class='ru'>с ним</td><td class='ru'>с ней</td></tr><tr><td class='ru'>с на`ми</td><td class='ru'>с ва`ми</td><td class='ru'>с ни`ми</td><td></td></tr></table></div><p>After a preposition, pronouns starting with a vowel gain an н: <span class='ru'>с ним, у него`</span>.</p>",
+I:[["r","Instrumental singular endings","m./n.: -ом / -ем (дру́гом) · f.: -ой / -ей (ма́мой, семьёй)",""],["r","Instrumental of pronouns (with с)","со мной, с тобо́й, с ним, с ней, с на́ми, с ва́ми, с ни́ми",""],["r","When do you use the instrumental?","After с (with); for roles after рабо́тать / быть / стать; after занима́ться, интересова́ться; after над, под, пе́ред, за, ме́жду",""],
+["w","с","with (+ instr.)",""],["w","занима`ться","to do / practise (+ instr.)",""],["w","интересова`ться","to be interested in (+ instr.)","я интересу́юсь"],["w","стать","to become",""],["w","вме`сте","together",""],["w","над","above",""],["w","под","under",""],["w","пе`ред","in front of / before",""],["w","за","behind",""],["w","ме`жду","between",""],
+["s","Я иду` в кино` с дру`гом.","I'm going to the cinema with a friend.",""],["s","Ко`фе с молоко`м, пожа`луйста.","Coffee with milk, please.",""],["s","Я хочу` стать инжене`ром.","I want to become an engineer.",""],["s","Он рабо`тает врачо`м.","He works as a doctor.",""],["s","Я занима`юсь спо`ртом.","I do sport.",""],["s","Ты идёшь со мной?","Are you coming with me?",""],["s","Я интересу`юсь эконо`микой.","I'm interested in economics.",""]],
+Q:[["Кофе с ___ (молоко)",["молоком","молоко","молока","молоке"],""],["Я работаю ___ (врач)",["врачом","врача","врачу","врач"],""],["“with me”",["со мной","с меня","с мне","с я"],""]]},
+
+{t:"Of: the genitive in depth",g:"Count things, measure them, and use genitive prepositions.",
+L:"<p>You already know the genitive from <span class='ru'>у меня`</span> and <span class='ru'>нет</span>. It's the most frequent case after the nominative, because it also covers:</p><ul><li><b>“of”</b>: <span class='ru'>ча`шка ча`я</span> (a cup of tea)</li><li><b>quantities</b>: <span class='ru'>мно`го, ма`ло, ско`лько</span> + genitive plural</li><li><b>numbers</b>: 2–4 + genitive singular, 5–20 + genitive plural</li><li><b>prepositions</b>: <span class='ru'>из, от, до, по`сле, без, для, у, о`коло</span></li></ul><p><b>Genitive plural</b> is the trickiest ending. The rough rules:</p><div class='tscroll'><table class='t'><tr><th>Noun</th><th>Ending</th><th>Example</th></tr><tr><td>masc. consonant</td><td>-ов / -ев</td><td class='ru'>студе`нтов</td></tr><tr><td>after ж ш ч щ, and -ь</td><td>-ей</td><td class='ru'>ключе`й, дней</td></tr><tr><td>fem. -а, neut. -о</td><td>no ending</td><td class='ru'>книг, мину`т</td></tr></table></div><p>Don't memorise tables. Learn the chunks below, and the patterns will settle through listening.</p>",
+I:[["r","After 2, 3, 4 a noun takes…","genitive singular: два бра́та, три часа́",""],["r","After 5–20, мно́го, ма́ло, ско́лько a noun takes…","genitive plural: пять мину́т, мно́го книг",""],["r","Genitive plural endings (rough rules)","masc. -ов / -ев · after ж ш ч щ and -ь: -ей · fem. and neut.: no ending (книг, мест)",""],["r","Prepositions that take the genitive","из, от, до, по́сле, без, для, у, о́коло",""],
+["w","мно`го","a lot / many",""],["w","ма`ло","little / few",""],["w","мину`та","minute",""],["w","год","year",""],["w","ча`шка","cup",""],["w","буты`лка","bottle",""],["w","са`хар","sugar",""],["w","из","from / out of",""],["w","от","from (a person)",""],["w","до","until / up to",""],["w","по`сле","after",""],["w","без","without",""],["w","для","for",""],["w","о`коло","near / about",""],
+["s","Ча`шка ча`я, пожа`луйста.","A cup of tea, please.",""],["s","Ко`фе без са`хара.","Coffee without sugar.",""],["s","По`сле рабо`ты я отдыха`ю.","After work I relax.",""],["s","Э`то пода`рок для тебя`.","This is a present for you.",""],["s","У меня` мно`го рабо`ты.","I have a lot of work.",""],["s","Подожди`те пять мину`т.","Wait five minutes.",""]],
+Q:[["три ___ (брат)",["брата","братов","братьев","брат"],"2–4 → genitive singular."],["пять ___ (минута)",["минут","минуты","минуту","минутов"],"5+ → genitive plural."],["Кофе без ___ (сахар)",["сахара","сахар","сахаром","сахару"],"без + genitive."]]},
+
+{t:"Daily routine & requests",g:"Use -ся verbs and give polite instructions.",
+L:"<p><b>Reflexive verbs</b> end in <span class='ru'>-ся</span> (after a consonant) or <span class='ru'>-сь</span> (after a vowel). Conjugate the verb normally, then add the tail:</p><p><span class='ru'>учи`ться → я учу`сь, ты у`чишься, они` у`чатся</span></p><p>Watch the pair: <span class='ru'>учи`ть</span> + object = learn something (<span class='ru'>учу` слова`</span>). <span class='ru'>учи`ться</span> = be a student somewhere (<span class='ru'>учу`сь в университе`те</span>).</p><p><b>Imperatives</b> come from the ты-form stem: <span class='ru'>чита`-ют → чита`й</span>; <span class='ru'>говор-я`т → говори`</span>. Add <b>-те</b> for вы: <span class='ru'>чита`йте, говори`те</span>.</p><p>“Let's…” is <span class='ru'>дава`й</span> (or <span class='ru'>дава`йте</span>) + the мы-form: <span class='ru'>Дава`й встре`тимся за`втра.</span></p><p>These imperatives are your classroom survival kit: repeat, speak slower, show me.</p>",
+I:[["r","-ся or -сь?","-ся after a consonant, -сь after a vowel: я учу́сь, ты у́чишься",""],["r","учи́ть vs учи́ться","учи́ть + object = learn something. учи́ться = be a student (учу́сь в университе́те)",""],["r","How is the imperative formed?","From the ты-stem: чита́й, говори́; add -те for вы: чита́йте, говори́те",""],["r","Дава́й / дава́йте + мы-form means…","Let's…: Дава́й встре́тимся = let's meet",""],
+["w","учи`ться","to study (be a student)",""],["w","просыпа`ться","to wake up",""],["w","встава`ть","to get up","встаю́, встаёшь"],["w","ложи`ться спать","to go to bed",""],["w","одева`ться","to get dressed",""],["w","улыба`ться","to smile",""],["w","встреча`ться","to meet up",""],["w","скажи`(те)","tell (me) / say",""],["w","покажи`(те)","show (me)",""],["w","да`й(те)","give (me)",""],["w","подожди`(те)","wait",""],["w","повтори`(те)","repeat",""],
+["s","Я учу`сь в университе`те.","I study at university.",""],["s","Я встаю` в семь часо`в.","I get up at seven.",""],["s","Во ско`лько ты ложи`шься спать?","What time do you go to bed?",""],["s","Скажи`те, пожа`луйста, где метро`?","Excuse me, where's the metro?",""],["s","Говори`те ме`дленнее, пожа`луйста.","Please speak more slowly.",""],["s","Дава`й встре`тимся за`втра.","Let's meet tomorrow.",""]],
+Q:[["я ___ в университете (учиться)",["учусь","учуся","учится","учись"],""],["Imperative (вы) of «говорить»",["говорите","говорийте","говоряте","говорьте"],""],["«Давай встретимся» means…",["Let's meet","Give me a meeting","We met","Meet me now!"],""]]},
+
+{t:"Better, because, if",g:"Compare things and link your ideas.",
+L:"<p><b>Comparatives</b> usually end in <b>-ее</b> and never change: <span class='ru'>интере`снее, быстре`е, трудне`е</span>. The ones you'll use most are irregular:</p><div class='tscroll'><table class='t'><tr><td class='ru'>большо`й → бо`льше</td><td class='ru'>ма`ленький → ме`ньше</td></tr><tr><td class='ru'>хоро`ший → лу`чше</td><td class='ru'>плохо`й → ху`же</td></tr><tr><td class='ru'>дорого`й → доро`же</td><td class='ru'>дешёвый → деше`вле</td></tr></table></div><p>“Than” is <span class='ru'>чем</span>, always after a comma: <span class='ru'>Москва` бо`льше, чем Лиссабо`н.</span></p><p><b>Connectors</b> turn phrases into speech. With <span class='ru'>потому` что, поэ`тому, е`сли, я ду`маю, что</span> you can explain, argue and plan. Russians use <span class='ru'>коне`чно, наве`рное, ка`жется</span> constantly. They're also good fillers while you look for a word.</p><p>In <span class='ru'>е`сли</span> sentences about the future, Russian uses the future on both sides: <span class='ru'>Е`сли бу`дет вре`мя, я позвоню`.</span></p>",
+I:[["r","The regular comparative ending","-ее: интере́снее, быстре́е, трудне́е",""],["r","Irregular comparatives to know","бо́льше, ме́ньше, лу́чше, ху́же, доро́же, деше́вле",""],["r","How do you say “than”?","чем, after a comma: Москва́ бо́льше, чем Лиссабо́н",""],
+["w","бо`льше","bigger / more",""],["w","ме`ньше","smaller / less",""],["w","лу`чше","better",""],["w","ху`же","worse",""],["w","быстре`е","faster",""],["w","ме`дленнее","slower",""],["w","трудне`е","harder",""],["w","чем","than",""],["w","я ду`маю, что","I think that",""],["w","по-мо`ему","in my opinion",""],["w","потому` что","because",""],["w","поэ`тому","so / therefore",""],["w","е`сли","if",""],["w","коне`чно","of course","Said “kanyéshna”."],["w","наве`рное","probably",""],["w","мо`жет быть","maybe",""],["w","ка`жется","it seems",""],
+["s","Москва` бо`льше, чем Лиссабо`н.","Moscow is bigger than Lisbon.",""],["s","Ру`сский язы`к трудне`е, чем англи`йский.","Russian is harder than English.",""],["s","По-мо`ему, э`то хоро`шая иде`я.","In my opinion, it's a good idea.",""],["s","Я не иду`, потому` что у меня` нет вре`мени.","I'm not going because I don't have time.",""],["s","Е`сли бу`дет вре`мя, я позвоню`.","If I have time, I'll call.",""],["s","Коне`чно!","Of course!",""]],
+Q:[["Comparative of «хороший»",["лучше","хорошее","хорошее всего","больше"],""],["“because”",["потому что","поэтому","если","чем"],""],["«Если будет время» means…",["If there's time","Because there's time","There was time","When is there time?"],""]]},
+
+{t:"Months & weather",g:"Talk about dates, seasons and the weather.",
+L:"<p>Months are lowercase and masculine. “In January” = <span class='ru'>в</span> + prepositional: <span class='ru'>в январе`, в ма`е, в а`вгусте</span>. The -рь months move the stress to the ending: <span class='ru'>в сентябре`, в октябре`, в ноябре`, в декабре`</span>.</p><p>Seasons have a noun and an adverb:</p><div class='tscroll'><table class='t'><tr><td class='ru'>зима` → зимо`й</td><td class='ru'>весна` → весно`й</td></tr><tr><td class='ru'>ле`то → ле`том</td><td class='ru'>о`сень → о`сенью</td></tr></table></div><p>In Russian, rain and snow <i>walk</i>: <span class='ru'>идёт дождь</span> (it's raining), <span class='ru'>идёт снег</span> (it's snowing).</p><p>Temperature words are the same -о forms as in unit 21: <span class='ru'>Сего`дня тепло`.</span> <span class='ru'>Мне хо`лодно.</span></p>",
+I:[["w","янва`рь","January",""],["w","февра`ль","February",""],["w","март","March",""],["w","апре`ль","April",""],["w","май","May",""],["w","ию`нь","June",""],["w","ию`ль","July",""],["w","а`вгуст","August",""],["w","сентя`брь","September",""],["w","октя`брь","October",""],["w","ноя`брь","November",""],["w","дека`брь","December",""],["w","весна`","spring",""],["w","ле`то","summer",""],["w","о`сень","autumn",""],["w","зимо`й · весно`й · ле`том · о`сенью","in winter · spring · summer · autumn",""],["w","пого`да","weather",""],["w","со`лнце","sun","Said “sóntse”: the л is silent."],["w","идёт дождь","it's raining",""],["w","идёт снег","it's snowing",""],["w","тепло`","warm (it's)",""],
+["r","“In January, in May…”","в + prepositional: в январе́, в ма́е; -рь months stress the ending: в сентябре́",""],["r","Why “идёт дождь”?","Rain and snow “walk” in Russian: идёт дождь = it's raining",""],
+["s","Кака`я сего`дня пого`да?","What's the weather like today?",""],["s","Сего`дня тепло`.","It's warm today.",""],["s","Идёт снег.","It's snowing.",""],["s","В а`вгусте я отдыха`ю.","In August I'm on holiday.",""],["s","Я люблю` о`сень.","I love autumn.",""]],
+Q:[["“in March”",["в марте","в март","в марта","на марте"],""],["«Идёт дождь» means…",["It's raining","Rain is coming tomorrow","The rain stopped","It's cold"],""],["«летом» means…",["in summer","in winter","last year","in autumn"],""]]},
+
+{t:"Out in the world",g:"Handle cafés, shops, pharmacies, tickets and hotels.",
+L:"<p>This unit is pure survival. Almost every phrase uses grammar you already know. Notice it as you learn:</p><ul><li><span class='ru'>Мо`жно…?</span> (May I / Can I have…?) + accusative or instrumental: <span class='ru'>Мо`жно меню`? Мо`жно ка`ртой?</span></li><li><span class='ru'>У меня` боли`т…</span> + the body part in the nominative: <span class='ru'>голова`, го`рло, живо`т</span>.</li><li><span class='ru'>до</span> + genitive for destinations on tickets: <span class='ru'>биле`т до Москвы`</span>.</li><li><span class='ru'>ближа`йший</span> (nearest) is an adjective, so it agrees: <span class='ru'>ближа`йшая апте`ка</span>.</li></ul><p><span class='ru'>Счёт, пожа`луйста</span> is the phrase you'll use most. In Russian cafés the waiter usually won't bring the bill until you ask.</p>",
+I:[["w","меню`","menu","Neuter, never changes."],["w","счёт","bill / account",""],["w","официа`нт","waiter",""],["w","заказа`ть","to order (pf.)",""],["w","гости`ница","hotel",""],["w","но`мер","hotel room / number",""],["w","апте`ка","pharmacy",""],["w","больни`ца","hospital",""],["w","боли`т","hurts",""],["w","голова`","head",""],["w","ка`рта","card / map",""],["w","нали`чные","cash",""],["w","остано`вка","(bus) stop",""],["w","ближа`йший","nearest",""],["w","свобо`дный","free / available",""],
+["s","Счёт, пожа`луйста.","The bill, please.",""],["s","Мо`жно меню`?","Can I have the menu?",""],["s","Мо`жно ка`ртой?","Can I pay by card?",""],["s","У меня` боли`т голова`.","I have a headache.",""],["s","Где ближа`йшая апте`ка?","Where's the nearest pharmacy?",""],["s","Оди`н биле`т до Москвы`, пожа`луйста.","One ticket to Moscow, please.",""],["s","У вас есть свобо`дный но`мер?","Do you have a free room?",""],["s","Я заблуди`лся.","I'm lost. (man speaking)","A woman says заблуди́лась."]],
+Q:[["You want the bill. You say…",["Счёт, пожалуйста.","Меню, пожалуйста.","Номер, пожалуйста.","Карта, пожалуйста."],""],["«У меня болит голова» means…",["I have a headache","My head is big","I have a cold","My head is fine"],""]]},
+
+{t:"Many: plural cases",g:"Complete the case system in the plural.",
+L:"<p>Good news to finish: three plural cases have <b>one ending for all genders</b>.</p><div class='tscroll'><table class='t'><tr><th>Case</th><th>Ending</th><th>Example</th></tr><tr><td>Dative pl.</td><td>-ам / -ям</td><td class='ru'>звоню` роди`телям</td></tr><tr><td>Instrumental pl.</td><td>-ами / -ями</td><td class='ru'>с друзья`ми</td></tr><tr><td>Prepositional pl.</td><td>-ах / -ях</td><td class='ru'>в магази`нах</td></tr></table></div><p>Genitive plural you met in unit 23. Accusative plural = nominative for things, genitive for people and animals.</p><p>Three everyday nouns have irregular plurals: <span class='ru'>друг → друзья`, челове`к → лю`ди, ребёнок → де`ти</span>.</p><p><b>The whole case system</b>, as question words. If you can ask the question, you can pick the case:</p><div class='tscroll'><table class='t'><tr><td>Nominative</td><td class='ru'>кто? что?</td></tr><tr><td>Genitive</td><td class='ru'>кого`? чего`?</td></tr><tr><td>Dative</td><td class='ru'>кому`? чему`?</td></tr><tr><td>Accusative</td><td class='ru'>кого`? что?</td></tr><tr><td>Instrumental</td><td class='ru'>кем? чем?</td></tr><tr><td>Prepositional</td><td class='ru'>о ком? о чём?</td></tr></table></div><p>This completes the A2 grammar core. From here, fluency comes mostly from input: hours of listening and reading, while your reviews keep all of this alive.</p>",
+I:[["r","Dative plural (all genders)","-ам / -ям: друзья́м, роди́телям",""],["r","Instrumental plural","-ами / -ями: с друзья́ми, с роди́телями",""],["r","Prepositional plural","-ах / -ях: в магази́нах, о роди́телях",""],["r","Irregular plurals of друг, челове́к, ребёнок","друзья́, лю́ди, де́ти",""],
+["w","друзья`","friends",""],["w","лю`ди","people",""],["w","де`ти","children",""],["w","ребёнок","child",""],["w","ка`ждый","every / each",""],["w","все","everyone / all (pl.)",""],
+["s","Я звоню` роди`телям.","I'm calling my parents.",""],["s","Я говорю` с друзья`ми.","I'm talking with friends.",""],["s","Мы бы`ли в магази`нах.","We were in the shops.",""],["s","Там мно`го люде`й.","There are a lot of people there.",""],["s","Пять студе`нтов.","Five students.",""],["s","Я ду`маю о де`тях.","I'm thinking about the children.",""]],
+Q:[["Я звоню ___ (родители)",["родителям","родителей","родителями","родителях"],""],["Plural of «человек»",["люди","человеки","человеков","людей"],"людей is the genitive plural."],["с ___ (друзья)",["друзьями","друзьям","друзьях","друзей"],""]]}
+];
+
+const LIB=[
+ {s:0,items:[
+  {n:"Comprehensible Russian (Inna)",k:"YouTube",how:"Start with the “Zero Beginners” videos. All Russian, explained with pictures and gestures. Don't pause to translate; just follow.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Comprehensible+Russian+zero+beginners"]]},
+  {n:"Tanya Teaches Russian",k:"YouTube",how:"Total beginner comprehensible input with objects and gestures. Good for your first 20 hours.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Tanya+Teaches+Russian"]]},
+  {n:"Russian Made Easy (Mark Thomson)",k:"Podcast",how:"30 free episodes for absolute beginners, English explanations with a native speaker. Do one a day on your commute.",links:[["Spotify","https://open.spotify.com/search/Russian%20Made%20Easy/podcasts"]]},
+  {n:"OpenRussian",k:"Dictionary",how:"Look words up here: it shows stress, all case forms, conjugations and aspect pairs.",links:[["openrussian.org","https://openrussian.org"]]},
+  {n:"Forvo",k:"Pronunciation",how:"Native speakers recording single words. Each flashcard has a Forvo link on the answer side.",links:[["forvo.com","https://forvo.com/languages/ru/"]]},
+  {n:"Russian keyboard",k:"Setup",how:"Install the layout once so you can type answers. Windows: Settings → Time & language → Language & region → Add a language → Russian. Mac: System Settings → Keyboard → Input Sources → + → Russian – PC. Phones: add a Russian keyboard in keyboard settings. Until then, use the on-screen keyboard here.",links:[]}
+ ]},
+ {s:1,items:[
+  {n:"Slow Russian (Daria)",k:"Podcast",how:"Slow, clear Russian with vocabulary explained. Your main listening from Stage 2 on.",links:[["Spotify","https://open.spotify.com/search/Slow%20Russian/podcasts"]]},
+  {n:"Real Russian Club (Anastasia)",k:"Podcast",how:"A beginner-to-advanced ladder spoken entirely in Russian. Pick the beginner episodes and relisten to each one 2–3 times.",links:[["Spotify","https://open.spotify.com/search/Real%20Russian%20Club/podcasts"]]},
+  {n:"TPRS Russian – Effortless Russian",k:"Podcast",how:"Short silly stories with simple questions you answer out loud. Great for automatic grammar.",links:[["Spotify","https://open.spotify.com/search/TPRS%20Russian/podcasts"]]},
+  {n:"Simple Russian Stories",k:"Podcast",how:"Very short stories for beginners. Good for the 10 minutes before sleep.",links:[["Spotify","https://open.spotify.com/search/Simple%20Russian%20Stories/podcasts"]]},
+  {n:"Easy Russian (Easy Languages)",k:"YouTube",how:"Street interviews in Moscow with Russian + English subtitles. Real speed; watch each video twice.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Easy+Russian+street+interviews"]]},
+  {n:"A tutor on italki or Preply",k:"Speaking",how:"From Stage 2: one 30-minute session a week, twice from Stage 3. Ask for conversation practice on the current unit's topic. Log each session in the Input tab.",links:[["italki","https://www.italki.com"],["Preply","https://preply.com"]]},
+  {n:"Shadowing",k:"Method",how:"Play a short clip with a transcript. Pause after each sentence and repeat it out loud, copying rhythm and stress. 5–10 minutes a day does more for your accent than hours of silent study.",links:[]}
+ ]},
+ {s:2,items:[
+  {n:"Russian with Max",k:"YouTube + podcast",how:"Max speaks slow, natural Russian about culture and daily life. The podcast has transcripts; use them for shadowing.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Russian+with+Max"],["Spotify","https://open.spotify.com/search/Russian%20with%20Max/podcasts"]]},
+  {n:"In Russian From Afar",k:"YouTube",how:"Comprehensible input for beginners and pre-intermediates. Good bridge before native content.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=In+Russian+From+Afar"]]},
+  {n:"Short Stories in Russian for Beginners (Olly Richards)",k:"Graded reader",how:"Stories with vocab lists and summaries. 10 minutes of reading a day; don't look up every word.",links:[]},
+  {n:"The New Penguin Russian Course (Nicholas J. Brown)",k:"Book",how:"A thorough grammar reference. Use it when a case or aspect question bugs you, not as your main course.",links:[]},
+  {n:"Wiktionary",k:"Reference",how:"Full declension and conjugation tables with stress for any word.",links:[["en.wiktionary.org","https://en.wiktionary.org"]]}
+ ]},
+ {s:3,items:[
+  {n:"Inhale Russian",k:"YouTube",how:"Pre-intermediate (A2–B1) Russian on everyday topics at a slightly faster pace. The bridge to native speed.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Inhale+Russian"]]},
+  {n:"Смешарики (Smeshariki)",k:"Cartoon",how:"Short episodes with clear, simple speech. Turn on Russian subtitles.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Смешарики"]]},
+  {n:"Маша и Медведь (Masha and the Bear)",k:"Cartoon",how:"Very little dialogue per episode, lots of context. Good for relaxed input.",links:[["Open on YouTube","https://www.youtube.com/results?search_query=Маша+и+Медведь"]]},
+  {n:"Tandem or HelloTalk",k:"Language exchange",how:"Swap 30 minutes of Portuguese for 30 minutes of Russian with a native speaker. Free speaking practice; log it as a speaking session.",links:[["Tandem","https://www.tandem.net"],["HelloTalk","https://www.hellotalk.com"]]},
+  {n:"After graduation",k:"B1 path",how:"Series with Russian subtitles, native podcasts on topics you like, and mining sentences from what you watch into your own reviews. Keep doing your daily reviews here so nothing fades.",links:[]}
+ ]}
+];
+
+/* ========================== ENGINE ========================== */
+const ACC="́";
+const S=s=>typeof s==="string"?s.replace(/`/g,ACC):s;
+const plain=s=>(s||"").replace(/́/g,"");
+const CYR=/[Ѐ-ӿ]/;
+const UNITS=U.map((u,ui)=>({t:u.t,g:u.g,L:S(u.L),I:u.I.map(it=>it.map(S)),Q:u.Q,stage:STAGES.findIndex(s=>ui>=s.from&&ui<=s.to)}));
+const DIRS={l:["f"],w:["f","b"],v:["f"],s:["b"],r:["f"]};
+const CARD={}; const UCARDS=UNITS.map(()=>[]);
+UNITS.forEach((u,ui)=>u.I.forEach((it,ii)=>DIRS[it[0]].forEach(d=>{const id=ui+"_"+ii+"_"+d;CARD[id]={u:ui,i:ii,d};UCARDS[ui].push(id);})));
+const ALLCARDS=Object.keys(CARD);
+
+/* FSRS-4.5 default parameters (open-spaced-repetition) */
+const W=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+const DECAY=-0.5,FACTOR=19/81;
+const clampD=d=>Math.min(10,Math.max(1,d));
+const D0=g=>clampD(W[4]-(g-3)*W[5]);
+
+const LS="tetrad.russian.v1";
+function freshState(){return{v:2,updatedAt:0,created:Date.now(),cards:{},unlocked:{"0":true},read:{},quiz:{},exam:{},days:{},input:[],hooks:{},graduated:false,settings:{newPerDay:20,typing:true,kb:false,autoAudio:true,listenFirst:false}};}
+function migrate(s){const f=freshState();s=Object.assign(f,s||{});s.settings=Object.assign(freshState().settings,s.settings||{});s.hooks=s.hooks||{};
+ /* v1 cards were [due, interval, ease, reps, lapses, last]; v2 adds FSRS stability and difficulty */
+ Object.keys(s.cards).forEach(id=>{const c=s.cards[id];if(Array.isArray(c)&&c.length===6){const[due,ivl,ease,reps,lapses,last]=c;
+  s.cards[id]=ivl>0?[due,ivl,ivl,reps,lapses,last,+clampD(D0(3)+(2.5-(ease||2.5))*4).toFixed(3)]:[due,0,0,reps,lapses,last,0];}});
+ s.v=2;return s;}
+let STATE=freshState();
+try{const raw=localStorage.getItem(LS);if(raw)STATE=migrate(JSON.parse(raw));}catch(e){}
+
+/* --- persistence: localStorage on this computer only --- */
+let STORE_OK=(()=>{try{const k=LS+".test";localStorage.setItem(k,"1");localStorage.removeItem(k);return true;}catch(e){return false;}})();
+function setSync(){const el=document.getElementById("sync");if(!el)return;el.classList.toggle("ok",STORE_OK);el.querySelector("span").textContent=STORE_OK?"Saved on this computer":"Not saved";
+ const w=document.getElementById("storewarn");if(w)w.hidden=STORE_OK;}
+function save(){STATE.updatedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(STATE));STORE_OK=true;}catch(e){STORE_OK=false;}setSync();}
+
+/* --- time --- */
+function today(){const now=new Date();return Math.floor((now.getTime()-now.getTimezoneOffset()*60000-4*3600000)/86400000);}
+function dayLabel(d){const t=new Date((d*86400000)+4*3600000+new Date().getTimezoneOffset()*60000);return t.toLocaleDateString("en-GB",{weekday:"short"});}
+function fmtIvl(d){if(d<1)return"today";d=Math.round(d);if(d===1)return"1 day";if(d<30)return d+" days";if(d<365)return Math.round(d/30)+" mo";return(d/365).toFixed(1)+" yr";}
+function dayRec(t){return STATE.days[t]||(STATE.days[t]={r:0,c:0,n:0});}
+
+/* --- progress logic --- */
+const intro=id=>!!STATE.cards[id];
+const held=c=>!!c&&c[3]>=2; /* recalled correctly on a later day at least once */
+const primaryDir=t=>t==="s"?"b":"f";
+function unitInfo(u){const ids=UCARDS[u];let introd=0,heldN=0,due=0;const t=today();
+ ids.forEach(id=>{const c=STATE.cards[id];if(c){introd++;if(held(c))heldN++;if(c[0]<=t)due++;}});
+ const ready=UNITS[u].I.every((it,ii)=>intro(u+"_"+ii+"_"+primaryDir(it[0])));
+ const total=ids.length;const q=STATE.quiz[u]||null;
+ return{total,introd,held:heldN,heldPct:total?heldN/total:0,due,allIntro:introd===total,ready,quiz:q,done:!!(q&&q.pass),unlocked:!!STATE.unlocked[u],read:!!STATE.read[u]};}
+function stageCards(s){const st=STAGES[s];let a=[];for(let u=st.from;u<=st.to;u++)a=a.concat(UCARDS[u]);return a;}
+function inputMin(){return STATE.input.filter(x=>x.t!=="speak").reduce((a,x)=>a+x.m,0);}
+function speakCount(){return STATE.input.filter(x=>x.t==="speak").length;}
+function stageGate(s){const st=STAGES[s];const ids=stageCards(s);const kept=ids.filter(id=>held(STATE.cards[id])).length;
+ const ret=ids.length?kept/ids.length:0;const allDone=[...Array(st.to-st.from+1)].every((_,k)=>unitInfo(st.from+k).done);
+ const ex=STATE.exam[s]||null;const im=inputMin(),sp=speakCount();
+ const r={kept,total:ids.length,ret,retOK:ret>=.85,allDone,exam:ex,examOK:!!(ex&&ex.pass),im,imOK:im>=st.inMin,sp,spOK:sp>=st.speak};
+ r.all=r.retOK&&r.examOK&&r.imOK&&r.spOK;return r;}
+function currentStage(){let s=0;for(let i=0;i<STAGES.length;i++){if(STATE.unlocked[STAGES[i].from])s=i;}return s;}
+function refreshUnlocks(){let changed=[];
+ for(let u=1;u<UNITS.length;u++){if(STATE.unlocked[u])continue;const p=u-1;
+  if(UNITS[u].stage!==UNITS[p].stage){if(STATE.unlocked[p]&&stageGate(UNITS[p].stage).all){STATE.unlocked[u]=true;changed.push("Stage "+(UNITS[u].stage+1)+" is open: "+STAGES[UNITS[u].stage].n);}}
+  else{const i=unitInfo(p);if(i.unlocked&&i.done){STATE.unlocked[u]=true;changed.push("Unit "+(u+1)+" unlocked: "+UNITS[u].t);}}}
+ const last=STAGES.length-1;if(!STATE.graduated&&STATE.unlocked[STAGES[last].from]&&stageGate(last).all){STATE.graduated=true;changed.push("Course complete. You've reached A2.");}
+ if(changed.length){save();toast(changed[changed.length-1]);}}
+function dueIds(){const t=today();return ALLCARDS.filter(id=>STATE.cards[id]&&STATE.cards[id][0]<=t);}
+function newLeft(){return Math.max(0,STATE.settings.newPerDay-(STATE.days[today()]?STATE.days[today()].n:0));}
+/* Recognition first; a word's production card (English → Russian) joins only after
+   its recognition card has been recalled on a later day. */
+function pendingItems(){const out=[];UNITS.forEach((u,ui)=>{if(!STATE.unlocked[ui]||!STATE.read[ui])return;u.I.forEach((it,ii)=>{const k=ui+"_"+ii+"_";
+  if(it[0]==="w"){if(!intro(k+"f"))out.push({u:ui,i:ii,ids:[k+"f"],stage:"f"});else if(!intro(k+"b")&&held(STATE.cards[k+"f"]))out.push({u:ui,i:ii,ids:[k+"b"],stage:"b"});}
+  else{const id=k+DIRS[it[0]][0];if(!intro(id))out.push({u:ui,i:ii,ids:[id],stage:"f"});}});});return out;}
+function planNew(){const left=newLeft();if(!left)return{q:[],n:0};const pend=pendingItems();const bs=pend.filter(p=>p.stage==="b"),fs=pend.filter(p=>p.stage==="f");
+ const q=[];const take=(arr,max)=>{while(arr.length&&q.length<max)q.push(arr.shift());};
+ take(bs,Math.ceil(left/2));take(fs,left);take(bs,left);return{q,n:q.length};}
+function streak(){let t=today(),n=0;if(!(STATE.days[t]&&STATE.days[t].r>0))t--;while(STATE.days[t]&&STATE.days[t].r>0){n++;t--;}return n;}
+function nextOpenUnit(){for(let u=0;u<UNITS.length;u++){const i=unitInfo(u);if(i.unlocked&&!i.done)return u;}return null;}
+function recall(days){const t=today();let r=0,c=0;for(let k=0;k<days;k++){const d=STATE.days[t-k];if(d){r+=d.r;c+=d.c;}}return r?c/r:null;}
+
+/* --- scheduling: FSRS-4.5 with default parameters, 90% target recall ---
+   card = [dueDay, intervalDays, stability, reps, lapses, lastReviewDay, difficulty] */
+const RETAIN=0.9;
+const retr=(t,s)=>Math.pow(1+FACTOR*t/s,DECAY);
+const ivlOf=s=>Math.max(1,Math.round(s/FACTOR*(Math.pow(RETAIN,1/DECAY)-1)));
+const nextD=(d,g)=>clampD(W[7]*D0(3)+(1-W[7])*(d-W[6]*(g-3)));
+const sUp=(d,s,r,g)=>s*(1+Math.exp(W[8])*(11-d)*Math.pow(s,-W[9])*(Math.exp(W[10]*(1-r))-1)*(g===2?W[15]:1)*(g===4?W[16]:1));
+const sDown=(d,s,r)=>Math.min(s,W[11]*Math.pow(d,-W[12])*(Math.pow(s+1,W[13])-1)*Math.exp(W[14]*(1-r)));
+function fuzzIvl(n){return n<3?n:Math.max(1,Math.round(n*(0.95+Math.random()*0.1)));}
+function plan(c,g,kind){
+ if(kind==="relearn")return g===1?{again:true}:{s:c[2],d:c[6],ivl:ivlOf(c[2])};
+ if(!c[2]){if(g===1)return{again:true};return{s:W[g-1],d:D0(g),ivl:g===4?4:1};} /* first test: short first step */
+ const el=Math.max(0,today()-c[5]);const r=retr(el,c[2]);
+ if(g===1){const s=sDown(c[6],c[2],r);return{again:true,lapse:true,s,d:nextD(c[6],1),ivl:ivlOf(s)};}
+ const s=sUp(c[6],c[2],r,g);let ivl=ivlOf(s);
+ if(g===4)ivl=Math.max(ivl,ivlOf(sUp(c[6],c[2],r,3))+1);
+ return{s,d:nextD(c[6],g),ivl};}
+function previewLabel(c,g,it){if(it.kind!=="relearn"&&!c[2]&&g===2&&!it.h)return"again soon";const p=plan(c,g,it.kind);return p.again?"again soon":fmtIvl(p.ivl);}
+function grade(g){if(!SES||!SES.cur||!SES.shown)return;const it=SES.cur,id=it.id,c=STATE.cards[id],t=today();
+ const rec=dayRec(t);rec.r++;if(g>1){rec.c++;SES.ok++;}SES.done++;
+ if(it.kind!=="relearn"&&!c[2]&&g===2&&!it.h){it.h=1;requeue(it,4);save();advance();return;}
+ const p=plan(c,g,it.kind);
+ if(p.again){if(p.lapse){STATE.cards[id]=[t,p.ivl,+p.s.toFixed(3),c[3],c[4]+1,t,+p.d.toFixed(3)];requeue({id,kind:"relearn"},3);}else requeue(it,3);}
+ else{const ivl=it.kind==="relearn"?p.ivl:fuzzIvl(p.ivl);STATE.cards[id]=[t+ivl,ivl,+p.s.toFixed(3),it.kind==="relearn"?c[3]:c[3]+1,c[4],t,+p.d.toFixed(3)];}
+ save();advance();}
+function requeue(item,k){SES.q.splice(Math.min(k,SES.q.length),0,item);}
+
+/* --- session --- */
+let SES=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startReviews(){const t=today();const ids=shuffle(dueIds());if(!ids.length)return;const seen={},keep=[];let moved=false;
+ /* both directions of a word due the same day: show one, move the other to tomorrow, so neither gives the other away */
+ ids.forEach(id=>{const k=id.slice(0,id.lastIndexOf("_"));if(seen[k]&&STATE.cards[id][2]){STATE.cards[id][0]=t+1;moved=true;}else{seen[k]=1;keep.push(id);}});
+ if(moved)save();SES={mode:"review",q:keep.map(id=>({id,kind:"review"})),cur:null,shown:false,done:0,ok:0,typed:""};VIEW="study";advance();}
+function startNew(){if(dueIds().length)return;const{q}=planNew();if(!q.length)return;const t=today();
+ const intros=[],prods=[];q.forEach(p=>{if(p.stage==="b"){const id=p.ids[0];STATE.cards[id]=[t,0,0,0,0,t,0];dayRec(t).n++;prods.push({id,kind:"review",prod:true});}else intros.push({kind:"intro",u:p.u,i:p.i,ids:p.ids});});
+ const seq=[];while(intros.length||prods.length){if(prods.length)seq.push(prods.shift());if(intros.length)seq.push(intros.shift());}
+ if(prods.length)save();SES={mode:"new",q:seq,cur:null,shown:false,done:0,ok:0,typed:""};VIEW="study";advance();}
+function introDone(){const it=SES.cur;const t=today();it.ids.forEach(id=>{if(!STATE.cards[id]){STATE.cards[id]=[t,0,0,0,0,t,0];dayRec(t).n++;}});
+ it.ids.forEach((id,k)=>requeue({id,kind:"review"},2+k*2));save();advance();}
+function advance(){SES.cur=SES.q.shift()||null;SES.shown=false;SES.typed="";render();
+ if(SES.cur){const f=document.getElementById("typein");if(f)f.focus({preventScroll:true});autoSpeakFront();}}
+function endSession(){SES=null;VIEW="today";render();}
+
+/* --- quizzes --- */
+function group(t){return t==="v"?"w":t;}
+function itemsOf(units){const a=[];units.forEach(u=>UNITS[u].I.forEach(it=>a.push(it)));return a;}
+function autoQ(it,units){const g=group(it[0]);const near=itemsOf(units).filter(x=>group(x[0])===g);const far=itemsOf(UNITS.map((_,i)=>i)).filter(x=>group(x[0])===g);
+ let prompt,key,ans;const dir=(g==="w")?(Math.random()<.5?"f":"b"):"f";
+ if(g==="l"){prompt="«"+it[1]+"» sounds like…";key=2;}
+ else if(g==="w"&&dir==="f"){prompt="What does «"+it[1]+"» mean?";key=2;}
+ else if(g==="w"){prompt="How do you say “"+it[2]+"”?";key=1;}
+ else if(g==="s"){prompt="Which is correct Russian for “"+it[2]+"”?";key=1;}
+ else{prompt=it[1];key=2;}
+ ans=it[key];const opts=[ans];const pools=[shuffle(near.slice()),shuffle(far.slice())];
+ for(const pool of pools){for(const x of pool){if(opts.length>=4)break;const v=x[key];if(v&&!opts.includes(v)&&plain(v)!==plain(ans))opts.push(v);}}
+ if(opts.length<4)return null;return{p:prompt,o:opts,a:ans,x:it[3]||""};}
+/* Typed questions: produce the Russian yourself. Only for items whose English → Russian card you've already studied. */
+function typedPool(units){const out=[];units.forEach(u=>UNITS[u].I.forEach((it,ii)=>{if((it[0]==="w"||it[0]==="s")&&intro(u+"_"+ii+"_b"))out.push(it);}));return out;}
+function buildQuiz(units,n,handMax){let hand=[];units.forEach(u=>UNITS[u].Q.forEach(q=>hand.push({p:q[0],o:q[1].slice(),a:q[1][0],x:q[2]||""})));
+ hand=shuffle(hand).slice(0,handMax);
+ const typed=shuffle(typedPool(units)).slice(0,Math.round(n*0.3)).map(it=>({typed:true,p:"Write in Russian: “"+it[2]+"”",a:it[1],x:it[3]||""}));
+ const auto=[];for(const it of shuffle(itemsOf(units))){if(hand.length+typed.length+auto.length>=n)break;const q=autoQ(it,units);if(q)auto.push(q);}
+ return shuffle(hand.concat(typed,auto)).map(q=>q.typed?q:Object.assign(q,{o:shuffle(q.o.slice())}));}
+let QZ=null;
+function startCheckpoint(u){QZ={kind:"unit",idx:u,qs:buildQuiz([u],10,4),i:0,score:0,picked:null,missed:[],pass:.8};VIEW="quiz";render();}
+function startExam(s){const st=STAGES[s];const us=[];for(let u=st.from;u<=st.to;u++)us.push(u);QZ={kind:"exam",idx:s,qs:buildQuiz(us,20,8),i:0,score:0,picked:null,missed:[],pass:.85};VIEW="quiz";render();}
+function pick(k){if(!QZ||QZ.picked!==null)return;const q=QZ.qs[QZ.i];QZ.picked=k;if(q.o[k]===q.a)QZ.score++;else QZ.missed.push(q);render();}
+function qcheck(){if(!QZ||QZ.picked!==null)return;const q=QZ.qs[QZ.i];const f=document.getElementById("qin");const v=f?f.value:"";if(!v.trim())return;
+ q.given=v;q.ok=matches(v,q.a)===true;QZ.picked=0;if(q.ok)QZ.score++;else QZ.missed.push(q);render();}
+function nextQ(){QZ.i++;QZ.picked=null;if(QZ.i>=QZ.qs.length){const pct=QZ.score/QZ.qs.length;const pass=pct>=QZ.pass;const store=QZ.kind==="unit"?STATE.quiz:STATE.exam;
+ const prev=store[QZ.idx]||{best:0,pass:false};store[QZ.idx]={best:Math.max(prev.best,pct),pass:prev.pass||pass,at:Date.now()};save();QZ.result={pct,pass};refreshUnlocks();}render();
+ const f=document.getElementById("qin");if(f)f.focus({preventScroll:true});}
+
+/* --- audio --- */
+let ruVoice=null;const hasTTS="speechSynthesis" in window;
+function loadVoices(){try{const vs=speechSynthesis.getVoices();ruVoice=vs.find(v=>/^ru/i.test(v.lang))||null;}catch(e){}}
+if(hasTTS){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
+function speak(txt){if(!hasTTS)return;try{const u=new SpeechSynthesisUtterance(plain(txt).replace(/\(те\)/g,"").replace(/·/g,","));u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+/* --- helpers --- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function norm(s){return plain(s).toLowerCase().replace(/ё/g,"е").replace(/[.,!?;:«»"“”()…—–\-]/g," ").replace(/\s+/g," ").trim();}
+function matches(typed,answer){const a=norm(typed);if(!a)return null;const whole=norm(answer);if(a===whole)return true;return answer.split(/·|\/|—/).map(norm).filter(Boolean).includes(a);}
+const SPK=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+function spkBtn(txt){return hasTTS?`<button class="icon-btn" data-act="say" data-arg="${esc(txt)}" aria-label="Play pronunciation">${SPK}</button>`:"";}
+let toastT=null;function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},3200);}
+const pctTxt=p=>Math.round(p*100)+"%";
+
+/* ========================== VIEWS ========================== */
+let VIEW="today",UNIT_OPEN=0,CONFIRM=null,INPUT_MIN=30,INPUT_TYPE="listen";
+const TABS=[["today","Today","сегодня"],["course","Course","курс"],["input","Input","слушать"],["library","Library","ресурсы"],["settings","Settings",""]];
+function renderTabs(){const nav=document.getElementById("tabs");const active=VIEW==="study"?"today":VIEW==="quiz"||VIEW==="unit"?"course":VIEW;
+ nav.innerHTML=TABS.map(([k,l,r])=>`<button class="tab" data-act="nav" data-arg="${k}" ${active===k?'aria-current="page"':""}>${l}${r?`<span class="ru">${r}</span>`:""}</button>`).join("");}
+
+function viewToday(){refreshUnlocks();const t=today();const due=dueIds().length;const left=newLeft();const pend=pendingItems();const rec=STATE.days[t]||{r:0,c:0,n:0};
+ const s=currentStage(),st=STAGES[s];const inToday=STATE.input.filter(x=>x.d===t&&x.t!=="speak").reduce((a,x)=>a+x.m,0);
+ const nu=nextOpenUnit();const newPossible=pend.length>0&&left>0;
+ const newCount=planNew().n;
+ const reviewsDone=due===0&&rec.r>0;const newDone=left===0||(!pend.length&&rec.n>0);
+ let newDesc;
+ if(due>0)newDesc="Finish your reviews first. Old cards always come before new ones.";
+ else if(left===0)newDesc="Today's new cards are done ("+STATE.settings.newPerDay+"). More tomorrow.";
+ else if(!pend.length){newDesc=nu===null?"Nothing new right now.":(!STATE.read[nu]&&STATE.unlocked[nu]?"Read the lesson for Unit "+(nu+1)+" to start its cards.":unitInfo(nu).ready&&!unitInfo(nu).done?"Every item in Unit "+(nu+1)+" is learned. Pass its checkpoint to open the next unit.":"Nothing new until the next unit opens. Pass the checkpoint in the Course tab.");}
+ else{const pf=pend.find(p=>p.stage==="f")||pend[0];const nb=planNew().q.filter(p=>p.stage==="b").length;newDesc=newCount+" new cards"+(nb?" ("+nb+" of them: saying words you already recognise)":"")+". Next up: Unit "+(pf.u+1)+", "+esc(UNITS[pf.u].t)+".";}
+ // forecast
+ const fc=[];for(let k=0;k<7;k++){const d=t+k;fc.push(ALLCARDS.filter(id=>{const c=STATE.cards[id];return c&&(k===0?c[0]<=d:c[0]===d);}).length);}
+ const fmax=Math.max(10,...fc);
+ const grad=STATE.graduated?`<section class="panel" style="border-color:var(--green)"><div class="label" style="color:var(--green)">Course complete</div><h2 style="margin-top:6px">Вы молоде́ц! You've reached A2.</h2><p class="muted" style="margin-top:8px">Keep your daily reviews going so nothing fades. Shift most of your time to native content with Russian subtitles, and keep speaking twice a week. See the B1 path in the Library.</p></section>`:"";
+ const nuHtml=nu!==null?(()=>{const i=unitInfo(nu);return`<section class="panel flat"><div class="row" style="justify-content:space-between"><div><div class="label">Current unit · Stage ${UNITS[nu].stage+1}</div><h3 style="margin-top:4px">Unit ${nu+1}. ${esc(UNITS[nu].t)}</h3><p class="small muted" style="margin-top:2px">${esc(UNITS[nu].g)}</p></div><button class="btn" data-act="unit" data-arg="${nu}">${!i.read?"Read the lesson":i.ready&&!i.done?"Take checkpoint":"Open unit"}</button></div><div class="bar" style="margin-top:12px"><i style="width:${pctTxt(i.total?i.introd/i.total:0)}"></i></div><p class="small muted" style="margin-top:6px"><span class="num">${i.introd}/${i.total}</span> cards learned · <span class="num">${pctTxt(i.heldPct)}</span> recalled on a later day</p></section>`;})():"";
+ return`<div class="stack">${grad}
+ <div class="stats">
+  <div class="stat"><b>${due}</b><span>reviews due</span></div>
+  <div class="stat"><b>${due?0:(newPossible?newCount:0)}</b><span>new cards ready</span></div>
+  <div class="stat"><b>${streak()}</b><span>day streak</span></div>
+  <div class="stat"><b>${inToday}<small style="font-size:14px;color:var(--muted)">/${st.goal}</small></b><span>input minutes today</span></div>
+ </div>
+ <section class="panel"><div class="row" style="justify-content:space-between"><h2>Today's plan</h2><span class="chip v">Stage ${s+1} · ${st.lv}</span></div>
+ <div class="plan" style="margin-top:8px">
+  <div class="step ${reviewsDone||(due===0)?"done":""}"><span class="tick">✓</span><div><div class="step-t">Review</div><div class="step-d">${due?due+" cards are due. This is what makes them stick.":rec.r?"All reviews done: "+rec.c+"/"+rec.r+" remembered.":"Nothing due today."}</div></div><button class="btn primary" data-act="reviews" ${due?"":"disabled"}>Review ${due||""}</button></div>
+  <div class="step ${newDone&&!due?"done":""}"><span class="tick">✓</span><div><div class="step-t">Learn new cards</div><div class="step-d">${newDesc}</div></div><button class="btn ${due?"":"primary"}" data-act="learn" ${due||!newPossible?"disabled":""}>Learn</button></div>
+  <div class="step ${inToday>=st.goal?"done":""}"><span class="tick">✓</span><div><div class="step-t">Listen or read · ${st.goal} min</div><div class="step-d">${st.tip}</div></div><button class="btn" data-act="nav" data-arg="input">Log</button></div>
+  ${s>=1?`<div class="step"><span class="tick">✓</span><div><div class="step-t">Speak</div><div class="step-d">Shadow a clip for 5 minutes. Tutor or exchange ${s>=2?"twice":"once"} a week (<span class="num">${speakCount()}</span> sessions so far).</div></div><button class="btn" data-act="nav" data-arg="library">Ideas</button></div>`:""}
+ </div></section>
+ ${nuHtml}
+ <section class="panel flat"><div class="row" style="justify-content:space-between"><h3>Reviews coming up</h3><span class="small muted">cards due per day</span></div>
+ <div class="chart">${fc.map((v,k)=>`<div class="col ${k===0?"now":""}"><span class="v">${v}</span><div class="b ${k===0?"":"soft"}" style="height:${Math.round(v/fmax*80)}%"></div><span class="d">${k===0?"Today":dayLabel(t+k)}</span></div>`).join("")}</div>${(()=>{const rc=recall(14);if(rc===null)return"";const lo=rc<.8;return`<p class="small ${lo?"":"muted"}" style="margin-top:12px${lo?";color:var(--amber)":""}">Recall rate, last 14 days: <b class="num">${pctTxt(rc)}</b>. ${lo?"That’s below 80%, so you’re adding cards faster than they settle. Lower new cards per day in Settings for a week.":"Healthy range is 80–95%."}</p>`;})()}</section>
+ <section class="panel flat"><details class="how"><summary>How this course keeps you from forgetting</summary><ul>
+  <li><b>Spaced repetition (FSRS).</b> The app estimates how strong each memory is and brings the card back when you're about to forget it, aiming for 90% recall. Easy cards spread out fast (a week, a month, months); hard ones come back sooner. Do your reviews every day and nothing slips.</li>
+  <li><b>Grades use the Russian school scale</b>: 2 неуд (forgot), 3 удовл (hard), 4 хорошо (good), 5 отлично (easy). Keys 2–5 on a keyboard.</li>
+  <li><b>Old before new.</b> New cards stay locked until the day's reviews are cleared.</li>
+  <li><b>Recognise first, then produce.</b> You learn each word Russian → meaning first. Once you've recalled it on a later day, its meaning → Russian card joins. Both directions of a word never show on the same day, so one can't give the other away.</li>
+  <li><b>Units unlock by understanding.</b> The next unit opens as soon as you pass the checkpoint (80%). About a third of checkpoint questions make you write the Russian yourself.</li>
+  <li><b>Stages unlock by memory and practice.</b> To enter the next stage you need the stage exam (85%), 85% of the stage's cards recalled on a later day, and enough logged listening and speaking.</li>
+  <li><b>Pace.</b> New cards per day is your speed control. At 20 a day, expect about 35–40 minutes of cards once reviews build up, plus your listening. If your recall rate drops below 80%, slow down for a week.</li></ul></details></section>
+ </div>`;}
+
+function viewCourse(){refreshUnlocks();return`<div class="stack">${STAGES.map((st,s)=>{const g=stageGate(s);const open=!!STATE.unlocked[st.from];
+ const units=[];for(let u=st.from;u<=st.to;u++){const i=unitInfo(u);let chip;
+  if(!i.unlocked)chip=`<span class="chip">Locked</span>`;else if(i.done)chip=`<span class="chip g">Done · ${pctTxt(i.quiz.best)}</span>`;else if(!i.read)chip=`<span class="chip v">New</span>`;else if(i.ready)chip=`<span class="chip a">Checkpoint</span>`;else chip=`<span class="chip v">Learning ${i.introd}/${i.total}</span>`;
+  units.push(`<button class="unit ${i.unlocked?"":"locked"}" data-act="unit" data-arg="${u}" ${i.unlocked?"":'aria-disabled="true"'}><span class="n">${String(u+1).padStart(2,"0")}</span><span><span class="ut">${esc(UNITS[u].t)}</span><br><span class="us">${esc(UNITS[u].g)}</span>${i.unlocked&&i.introd?`<div class="bar g mini"><i style="width:${pctTxt(i.heldPct)}"></i></div>`:""}</span>${chip}</button>`);}
+ const req=(ok,txt,val,p)=>`<div class="req"><span class="${ok?"ok":"no"}">${ok?"✓":"○"}</span><span>${txt}</span><span class="num small muted">${val}</span>${p!=null?`<div class="bar ${ok?"g":""}"><i style="width:${pctTxt(Math.min(1,p))}"></i></div>`:""}</div>`;
+ const nextName=s<STAGES.length-1?"Stage "+(s+2)+": "+STAGES[s+1].n:"Graduation";
+ const gate=open?`<div class="gate"><div class="label">To open ${nextName}</div>
+  ${req(g.retOK,"85% of this stage's cards recalled on a later day",g.kept+"/"+g.total,g.ret/.85)}
+  ${req(g.imOK,"Listening and reading logged",(g.im/60).toFixed(1)+" / "+(st.inMin/60)+" h",g.im/st.inMin)}
+  ${st.speak?req(g.spOK,"Speaking sessions logged",g.sp+" / "+st.speak,g.sp/st.speak):""}
+  ${req(g.examOK,"Stage exam passed (85%, 20 questions)",g.exam?"best "+pctTxt(g.exam.best):"—",null)}
+  <div class="row" style="margin-top:10px"><button class="btn ${g.allDone&&!g.examOK?"primary":""}" data-act="exam" data-arg="${s}" ${g.allDone?"":"disabled"}>${g.examOK?"Retake exam":"Take stage exam"}</button>${g.allDone?"":`<span class="small muted">Available when every unit's checkpoint is passed.</span>`}</div></div>`:"";
+ return`<section class="panel ${open?"":"flat"}" ${open?"":'style="opacity:.8"'}><div class="stage-h"><h2>Stage ${s+1}. ${st.n}</h2><span class="lv">${st.lv} · units ${st.from+1}–${st.to+1}</span></div><div class="units">${units.join("")}</div>${gate}</section>`;}).join("")}</div>`;}
+
+function viewUnit(){const u=UNIT_OPEN,U0=UNITS[u],i=unitInfo(u);
+ let action="";
+ if(!i.unlocked){const p=u-1;let why;if(UNITS[u].stage!==UNITS[p].stage)why="Opens when every requirement for Stage "+(UNITS[p].stage+1)+" is met. See the Course tab.";else{const pi=unitInfo(p);why="Opens when you pass Unit "+(p+1)+"'s checkpoint"+(pi.ready?". It's ready to take now.":", which becomes available once you've learned all its items.");}action=`<p class="muted">${why}</p>`;}
+ else if(!i.read)action=`<button class="btn primary" data-act="read" data-arg="${u}">I've read the lesson. Start learning</button><span class="small muted">Its cards join your daily new cards.</span>`;
+ else if(!i.ready)action=`<span class="small muted"><span class="num">${i.introd}/${i.total}</span> cards learned. New cards arrive through Today's “Learn” step (${STATE.settings.newPerDay} a day).</span><button class="btn" data-act="learn" ${dueIds().length||!newLeft()?"disabled":""}>Learn now</button>`;
+ else if(!i.done)action=`<button class="btn primary" data-act="check" data-arg="${u}">Take checkpoint</button><span class="small muted">10 questions · pass at 80%${i.quiz?" · best so far "+pctTxt(i.quiz.best):""}</span>`;
+ else action=`<span class="chip g">Checkpoint passed · ${pctTxt(i.quiz.best)}</span><span class="small muted"><span class="num">${i.introd}/${i.total}</span> cards learned · ${pctTxt(i.heldPct)} recalled on a later day${i.allIntro?"":". Its “say it in Russian” cards keep arriving through your daily new cards"}</span><button class="btn sm" data-act="check" data-arg="${u}">Retake</button>`;
+ const items=U0.I.map(it=>{const[t,ru,en,note]=it;if(t==="r")return`<div class="item rule"><span class="ru">${esc(ru)}</span><span class="en">${esc(en)}</span></div>`;
+  return`<div class="item"><span class="ru">${esc(ru)}</span><span class="en">${esc(en)}${note?`<br><span class="small">${esc(note)}</span>`:""}</span>${spkBtn(ru)}</div>`;}).join("");
+ return`<div class="stack"><div><button class="btn sm" data-act="nav" data-arg="course">← Course</button></div>
+ <section class="panel"><div class="label">Stage ${U0.stage+1} · Unit ${u+1}</div><h2 style="margin-top:4px">${esc(U0.t)}</h2><p class="muted" style="margin-top:4px">${esc(U0.g)}</p><div class="row" style="margin-top:14px">${action}</div></section>
+ ${i.unlocked?`<section class="panel lesson">${U0.L}</section><section class="panel flat"><div class="row" style="justify-content:space-between"><h3>In this unit</h3><span class="small muted num">${U0.I.length} items · ${i.total} cards</span></div><div class="items" style="margin-top:8px">${items}</div></section>`:""}</div>`;}
+
+const KB=[["й","ц","у","к","е","н","г","ш","щ","з","х","ъ"],["ф","ы","в","а","п","р","о","л","д","ж","э"],["я","ч","с","м","и","т","ь","б","ю","ё"]];
+function faces(id){const{u,i,d}=CARD[id];const[t,ru,en,note]=UNITS[u].I[i];
+ const forvo=(t==="w"||t==="v")&&!/\s|·|\//.test(plain(ru))?` · <a href="https://forvo.com/word/${encodeURIComponent(plain(ru).toLowerCase())}/#ru" target="_blank" rel="noopener">Hear it on Forvo</a>`:"";
+ const n=note?`<p class="note">${esc(note)}</p>`:"";
+ const hk=STATE.hooks[u+"_"+i];const hn=hk?`<p class="note"><b>Your hook:</b> ${esc(hk)}</p>`:"";
+ if(t==="l")return{kind:"Letter",front:`<div class="letter">${esc(ru)}</div><div class="letter-it">italic: <i>${esc(ru)}</i></div>`,back:`<div class="main">${esc(en)}</div>${n}${hn}`,say:ru,typeAns:null,hookable:true};
+ if(t==="r")return{kind:"Rule",front:`<div class="prompt">${esc(ru)}</div>`,back:`<div class="main" style="font-size:18px">${esc(en)}</div>${n}`,say:null,typeAns:null};
+ if(d==="f"&&listenMode(t))return{kind:"Listen → meaning",listen:true,front:`<div class="row"><button class="btn primary" data-act="say" data-arg="${esc(ru)}">${SPK} Play again</button></div><p class="muted">Listen. What does it mean?</p>`,back:`<div class="main ru">${esc(ru)}</div><div class="main">${esc(en)}</div>${n}${hn}`,say:ru,typeAns:null,hookable:true};
+ if(d==="f")return{kind:t==="v"?"Recognise":"Russian → meaning",hookable:true,front:`<div class="row"><div class="prompt ru-big">${esc(ru)}</div>${spkBtn(ru)}</div>`,back:`<div class="main">${esc(en)}</div>${n}${hn}<p class="small muted">${forvo.replace(/^ · /,"")}</p>`,say:ru,typeAns:null};
+ return{kind:t==="s"?"Say it in Russian":"Meaning → Russian",hookable:true,front:`<div class="prompt">${esc(en)}</div>`,back:`<div class="row"><div class="main ru">${esc(ru)}</div>${spkBtn(ru)}</div>${n}${hn}<p class="small muted">${forvo.replace(/^ · /,"")}</p>`,say:ru,typeAns:ru};}
+function hookKey(id){const x=CARD[id];return x.u+"_"+x.i;}
+function listenMode(t){return STATE.settings.listenFirst&&hasTTS&&!!ruVoice&&(t==="w"||t==="v");}
+function kbHtml(){return`<div class="kb">${KB.map(r=>`<div class="kr">${r.map(k=>`<button data-act="key" data-arg="${k}">${k}</button>`).join("")}</div>`).join("")}<div class="kr"><button class="wide" data-act="key" data-arg=" ">space</button><button class="wide" data-act="key" data-arg="⌫">⌫ delete</button></div></div>`;}
+function autoSpeakFront(){if(!SES||!SES.cur||!hasTTS)return;const c=SES.cur;
+ if(c.kind==="intro"){const it=UNITS[c.u].I[c.i];if(STATE.settings.autoAudio&&it[0]!=="r")speak(it[1]);return;}
+ const f=faces(c.id);if(f.listen)speak(f.say);}
+
+function viewStudy(){if(!SES)return viewToday();const c=SES.cur;
+ const total=SES.done+SES.q.length+(c?1:0);
+ const top=`<div class="study-top"><button class="btn sm" data-act="endses">← Stop</button><span class="small muted num">${SES.done} done · ${SES.q.length+(c?1:0)} left</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${pctTxt(total?SES.done/total:0)}"></i></div>`;
+ if(!c){const due=dueIds().length;const canNew=!due&&newLeft()>0&&pendingItems().length>0;
+  return`${top}<section class="panel" style="text-align:center;padding:36px 20px"><div class="mark" style="font-size:40px">Молоде́ц!</div><p style="margin-top:10px">Session complete: <b class="num">${SES.ok}/${SES.done}</b> answers remembered.</p><div class="row" style="justify-content:center;margin-top:18px">${canNew?`<button class="btn primary" data-act="learn">Learn new cards</button>`:""}<button class="btn" data-act="endses">Back to today</button></div></section>`;}
+ if(c.kind==="intro"){const[t,ru,en,note]=UNITS[c.u].I[c.i];const isRule=t==="r";
+  return`${top}<section class="face"><div class="kind"><span class="chip v">New · Unit ${c.u+1}</span></div>
+  ${t==="l"?`<div class="letter">${esc(ru)}</div><div class="letter-it">italic: <i>${esc(ru)}</i></div>`:isRule?`<div class="prompt">${esc(ru)}</div>`:`<div class="row"><div class="prompt ru-big">${esc(ru)}</div>${spkBtn(ru)}</div>`}
+  <div class="answer"><div class="main" ${isRule?'style="font-size:18px"':""}>${esc(en)}</div>${note?`<p class="note">${esc(note)}</p>`:""}${t!=="r"&&t!=="l"?`<p class="small muted">Say it out loud twice before moving on.</p>`:""}</div></section>
+  <button class="btn primary reveal" data-act="gotit">Got it. Test me later <span class="small" style="opacity:.8">(space)</span></button>`;}
+ const f=faces(c.id);const card=STATE.cards[c.id];
+ const typing=STATE.settings.typing&&f.typeAns;
+ let typedBlock="";
+ if(typing){if(!SES.shown)typedBlock=`<div class="typed"><input id="typein" type="text" lang="ru" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it in Russian (optional), then Enter" value="${esc(SES.typed)}">${STATE.settings.kb?kbHtml():""}</div>`;
+  else{const m=matches(SES.typed,f.typeAns);if(m!==null)typedBlock=`<p class="verdict ${m?"y":"n"}">${m?"✓ Your answer matches":"✗ You typed: <span class='ru'>"+esc(SES.typed)+"</span>"}</p>`;}}
+ const kindChip=(c.kind==="relearn"?`<span class="chip r">Relearning</span>`:card&&!card[2]?`<span class="chip v">${c.prod?"New direction":"First test"}</span>`:"")+(card&&card[4]>=5?`<span class="chip a">Leech</span>`:"");
+ const hk=hookKey(c.id);const hook=STATE.hooks[hk]||"";
+ const leechTip=card&&card[4]>=5&&SES.shown?`<p class="note" style="color:var(--amber)">You've forgotten this ${card[4]} times. Rote repetition isn't working: write a memory hook below (an image, a sound-alike, a story).</p>`:"";
+ const hookBlock=SES.shown&&f.hookable?`<label class="small muted" for="hookin" style="display:flex;flex-direction:column;gap:4px;margin-top:4px">Memory hook${hook?"":" (optional)"}<input id="hookin" type="text" value="${esc(hook)}" placeholder="e.g. собака → a dog doing a “sob” story" style="font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)"></label>`:(hook&&!SES.shown?"":"");
+ const G=[[1,"2","неуд","Forgot"],[2,"3","удовл","Hard"],[3,"4","хорошо`","Good"],[4,"5","отли`чно","Easy"]];
+ return`${top}<section class="face"><div class="kind"><span class="label">${f.kind}</span>${kindChip}<span class="small muted">Unit ${CARD[c.id].u+1}</span></div>${f.front}${typedBlock}
+ ${SES.shown?`<div class="answer">${f.back}${leechTip}${hookBlock}</div>`:""}</section>
+ ${SES.shown?`<div class="grades">${G.map(([g,n,w,e])=>`<button class="grade" data-act="grade" data-arg="${g}"><span class="gn">${n}</span><span class="gw">${S(w)}</span><span class="ge">${e}</span><span class="gi">${previewLabel(card,g,c)}</span></button>`).join("")}</div><p class="hint-keys">Keys 2 · 3 · 4 · 5</p>`
+ :`<button class="btn primary reveal" data-act="show">Show answer <span class="small" style="opacity:.8">(${typing?"Enter":"space"})</span></button>`}`;}
+
+function viewQuiz(){if(!QZ)return viewCourse();const title=QZ.kind==="unit"?"Unit "+(QZ.idx+1)+" checkpoint":"Stage "+(QZ.idx+1)+" exam";
+ if(QZ.result){const r=QZ.result;return`<section class="panel" style="text-align:center;padding:34px 20px"><div class="label">${title}</div><div class="mark" style="font-size:46px;margin-top:8px;color:${r.pass?"var(--green)":"var(--red)"}">${Math.round(r.pct*100)}%</div><p style="margin-top:8px">${r.pass?(QZ.kind==="unit"?"Passed. The next unit is open.":"Exam passed. The next stage opens when the other requirements are met too."):"Not yet: you need "+Math.round(QZ.pass*100)+"%. Review the lesson, then try again. Questions change each time."}</p>${QZ.missed.length?`<div style="text-align:left;max-width:520px;margin:18px auto 0"><div class="label">Review these</div>${QZ.missed.map(q=>`<div class="item rule"><span class="small">${esc(q.p)}</span><span class="${CYR.test(q.a)?"ru":""}" style="font-size:16px">${esc(q.a)}${q.given?` <span class="small muted">(you wrote: ${esc(q.given)})</span>`:""}</span></div>`).join("")}</div>`:""}<div class="row" style="justify-content:center;margin-top:18px">${r.pass?"":`<button class="btn primary" data-act="${QZ.kind==="unit"?"check":"exam"}" data-arg="${QZ.idx}">Try again</button>`}<button class="btn" data-act="${QZ.kind==="unit"?"unit":"nav"}" data-arg="${QZ.kind==="unit"?QZ.idx:"course"}">${QZ.kind==="unit"?"Back to unit":"Back to course"}</button></div></section>`;}
+ const q=QZ.qs[QZ.i];const answered=QZ.picked!==null;
+ return`<div class="study-top"><button class="btn sm" data-act="quitquiz">← Quit</button><span class="small muted num">${title} · ${QZ.i+1}/${QZ.qs.length}</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${pctTxt(QZ.i/QZ.qs.length)}"></i></div>
+ ${q.typed?`<section class="panel"><div class="label">Write it yourself</div><h3 style="font-size:19px;margin-top:4px">${esc(q.p)}</h3><div class="typed" style="margin-top:14px"><input id="qin" type="text" lang="ru" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in Russian, then Enter" ${answered?"disabled":""} value="${esc(q.given||"")}">${STATE.settings.kb&&!answered?kbHtml():""}</div>${answered?`<div style="margin-top:14px" class="row"><span class="verdict ${q.ok?"y":"n"}">${q.ok?"Верно! Correct.":"Not quite."}</span><span class="ru" style="font-size:18px">${esc(q.a)}</span>${q.x?`<span class="small muted">${esc(q.x)}</span>`:""}</div><button class="btn primary" style="margin-top:12px" data-act="nextq">${QZ.i+1<QZ.qs.length?"Next":"See result"}</button>`:`<button class="btn primary" style="margin-top:12px" data-act="qcheck">Check</button>`}</section>`:`<section class="panel"><h3 style="font-size:19px" class="${CYR.test(q.p)?"ru":""}">${esc(q.p)}</h3><div class="opts" style="margin-top:14px">${q.o.map((o,k)=>{let cls="opt";if(CYR.test(o))cls+=" ru";if(answered){if(o===q.a)cls+=" right";else if(k===QZ.picked)cls+=" wrong";}return`<button class="${cls}" data-act="pick" data-arg="${k}" ${answered?"disabled":""}>${esc(o)}</button>`;}).join("")}</div>
+ ${answered?`<div style="margin-top:14px" class="row"><span class="verdict ${q.o[QZ.picked]===q.a?"y":"n"}">${q.o[QZ.picked]===q.a?"Верно! Correct.":"Not quite."}</span>${q.x?`<span class="small muted">${esc(q.x)}</span>`:""}</div><button class="btn primary" style="margin-top:12px" data-act="nextq">${QZ.i+1<QZ.qs.length?"Next":"See result"}</button>`:""}</section>`}`;}
+
+const ITYPES=[["listen","Listening / podcast"],["watch","Video"],["read","Reading"],["shadow","Shadowing"],["speak","Speaking session (tutor / exchange)"]];
+function viewInput(){const t=today();const s=currentStage(),st=STAGES[s];const im=inputMin(),sp=speakCount();
+ const days=[];for(let k=6;k>=0;k--){const d=t-k;days.push({d,m:STATE.input.filter(x=>x.d===d&&x.t!=="speak").reduce((a,x)=>a+x.m,0)});}
+ const mx=Math.max(st.goal*1.2,...days.map(x=>x.m));
+ const recent=STATE.input.slice().sort((a,b)=>b.at-a.at).slice(0,15);
+ const res=LIB.flatMap(g=>g.items.filter(x=>x.k!=="Setup"&&x.k!=="Method"&&x.k!=="B1 path").map(x=>x.n));
+ return`<div class="stack">
+ <section class="panel"><h2>Log input</h2><p class="small muted" style="margin-top:4px">Anything in Russian counts: podcasts, videos, reading, shadowing. Speaking sessions count separately toward stage gates.</p>
+ <div class="form" style="margin-top:14px">
+  <label>Minutes<div class="quick">${[10,15,20,30,45,60,90].map(m=>`<button data-act="imin" data-arg="${m}" aria-pressed="${INPUT_MIN===m}">${m}</button>`).join("")}</div></label>
+  <label for="itype">Type<select id="itype">${ITYPES.map(([k,l])=>`<option value="${k}" ${INPUT_TYPE===k?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label for="inote" style="grid-column:1/-1">What (optional)<input id="inote" list="reslist" placeholder="e.g. Slow Russian ep. 12"><datalist id="reslist">${res.map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
+ </div><div class="row" style="margin-top:14px"><button class="btn primary" data-act="addinput">Add ${INPUT_MIN} min</button></div></section>
+ <section class="panel flat"><div class="row" style="justify-content:space-between"><h3>Last 7 days</h3><span class="small muted">goal ${st.goal} min/day in Stage ${s+1}</span></div>
+ <div class="chart">${days.map((x,k)=>`<div class="col ${k===6?"now":""}"><span class="v">${x.m}</span><div class="b ${x.m>=st.goal?"":"soft"}" style="height:${Math.round(x.m/mx*80)}%"></div><span class="d">${k===6?"Today":dayLabel(x.d)}</span></div>`).join("")}</div>
+ <div class="row" style="margin-top:14px;gap:22px"><span><span class="label">Total input</span><br><b class="num" style="font-size:20px">${(im/60).toFixed(1)} h</b><span class="small muted"> / ${(st.inMin/60)} h for this stage's gate</span></span><span><span class="label">Speaking sessions</span><br><b class="num" style="font-size:20px">${sp}</b><span class="small muted"> / ${st.speak} for this stage's gate</span></span></div></section>
+ <section class="panel flat"><h3>Recent</h3><div class="log" style="margin-top:6px">${recent.length?recent.map(x=>`<div class="li"><span class="num small muted">${new Date(x.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span>${esc(x.n||ITYPES.find(y=>y[0]===x.t)[1])}</span><span class="chip t2">${ITYPES.find(y=>y[0]===x.t)[1].split(" ")[0]}</span><span class="row" style="gap:6px"><span class="num">${x.m}m</span><button class="btn sm" data-act="delinput" data-arg="${x.at}" aria-label="Delete entry">✕</button></span></div>`).join(""):`<p class="small muted">Nothing logged yet. Try one Comprehensible Russian video today.</p>`}</div></section></div>`;}
+
+function viewLibrary(){const s=currentStage();return`<div class="stack"><p class="muted">Everything you need beyond the cards, arranged by stage. Stick with one main podcast for at least two months; switching often slows you down.</p>
+ ${LIB.map(g=>`<section><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Stage ${g.s+1}. ${STAGES[g.s].n}</h2>${g.s===s?`<span class="chip v">You are here</span>`:g.s<s?`<span class="chip g">Keep using</span>`:`<span class="chip">Later</span>`}</div>
+ <p class="small muted" style="margin-bottom:10px">${STAGES[g.s].tip}</p>
+ <div class="res-grid">${g.items.map(r=>`<article class="res ${g.s===s?"":""}"><span class="stage-tag">${esc(r.k)}</span><h3>${esc(r.n)}</h3><p class="how">${esc(r.how)}</p>${r.links.length?`<div class="links">${r.links.map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`:""}</article>`).join("")}</div></section>`).join("")}</div>`;}
+
+function viewSettings(){const st=STATE.settings;const voiceTxt=!hasTTS?"This browser can't play speech.":ruVoice?"Russian voice found: "+esc(ruVoice.name):"No Russian voice installed, so audio may sound wrong. Add Russian speech in your OS language settings, or use the Forvo links on cards.";
+ return`<div class="stack">
+ <section class="panel"><h2>Study</h2>
+  <div style="margin-top:14px"><label for="npd" class="label">New cards per day: <span class="num" id="npdv">${st.newPerDay}</span></label><input id="npd" type="range" min="5" max="30" step="5" value="${st.newPerDay}" style="width:100%;max-width:360px;display:block;margin-top:6px"><p class="small muted" style="margin-top:4px">20 is a fast pace you can keep up: about 35–40 min of cards a day once reviews build up. 10–15 for busy weeks. 30 is intense.</p></div>
+  <label class="row" style="margin-top:14px"><input id="typ" type="checkbox" ${st.typing?"checked":""}> Type answers on Meaning → Russian cards</label>
+  <label class="row" style="margin-top:8px"><input id="kbd" type="checkbox" ${st.kb?"checked":""}> Show an on-screen Russian keyboard</label>
+  <label class="row" style="margin-top:8px"><input id="aud" type="checkbox" ${st.autoAudio?"checked":""}> Play the Russian automatically on new cards and answers</label>
+  <label class="row" style="margin-top:8px"><input id="lsn" type="checkbox" ${st.listenFirst?"checked":""} ${hasTTS&&ruVoice?"":"disabled"}> Listening mode: hear Russian → meaning cards instead of reading them${hasTTS&&ruVoice?"":" (needs a Russian voice on this device)"}</label>
+ </section>
+ <section class="panel flat"><h3>Audio</h3><p class="small muted" style="margin-top:4px">${voiceTxt}</p>${hasTTS?`<button class="btn sm" style="margin-top:10px" data-act="say" data-arg="Здра́вствуйте! Меня́ зову́т Рена́то.">Test voice</button>`:""}</section>
+ <section class="panel flat"><h3>Your progress</h3><p class="small muted" style="margin-top:4px">${STORE_OK?"Saved in this browser on this computer only.":"This browser can't save your progress, so it is lost when you close the page."} Download a backup now and then, and restore it here from the file.</p>
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-act="backup">Download backup</button><button class="btn sm" data-act="restore">Restore from file</button></div>
+  <input id="restorefile" type="file" accept=".json,application/json" hidden></section>
+ <section class="panel flat"><h3>Start over</h3><p class="small muted" style="margin-top:4px">Deletes all cards, unlocks, quizzes and logs.</p><div class="row" style="margin-top:10px">${CONFIRM==="reset"?`<span class="small">Delete everything?</span><button class="btn sm danger" data-act="doreset">Yes, reset</button><button class="btn sm" data-act="cancel">Cancel</button>`:`<button class="btn sm danger" data-act="reset">Reset progress</button>`}</div></section></div>`;}
+
+function render(){renderTabs();const app=document.getElementById("app");
+ const v={today:viewToday,course:viewCourse,unit:viewUnit,study:viewStudy,quiz:viewQuiz,input:viewInput,library:viewLibrary,settings:viewSettings}[VIEW]||viewToday;
+ app.innerHTML=v();setSync();}
+
+/* ========================== EVENTS ========================== */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,arg=b.dataset.arg;
+ switch(a){
+  case"nav":if(SES&&VIEW==="study"){SES=null;}QZ=null;VIEW=arg;CONFIRM=null;render();window.scrollTo(0,0);break;
+  case"unit":{const u=+arg;if(!STATE.unlocked[u]&&b.classList.contains("locked"))return;QZ=null;UNIT_OPEN=u;VIEW="unit";render();window.scrollTo(0,0);break;}
+  case"read":STATE.read[+arg]=true;save();toast("Unit "+(+arg+1)+" cards added to your new cards");render();break;
+  case"reviews":startReviews();window.scrollTo(0,0);break;
+  case"learn":startNew();window.scrollTo(0,0);break;
+  case"show":reveal();break;
+  case"gotit":introDone();break;
+  case"grade":grade(+arg);break;
+  case"endses":endSession();break;
+  case"say":speak(arg);break;
+  case"key":{const f=document.getElementById("typein")||document.getElementById("qin");if(!f)return;if(arg==="⌫")f.value=f.value.slice(0,-1);else f.value+=arg;if(SES&&f.id==="typein")SES.typed=f.value;f.focus();break;}
+  case"qcheck":qcheck();break;
+  case"check":startCheckpoint(+arg);window.scrollTo(0,0);break;
+  case"exam":startExam(+arg);window.scrollTo(0,0);break;
+  case"pick":pick(+arg);break;
+  case"nextq":nextQ();break;
+  case"quitquiz":{const k=QZ&&QZ.kind,i=QZ&&QZ.idx;QZ=null;if(k==="unit"){UNIT_OPEN=i;VIEW="unit";}else VIEW="course";render();break;}
+  case"imin":INPUT_MIN=+arg;render();break;
+  case"addinput":{const t=document.getElementById("itype").value;const n=document.getElementById("inote").value.trim().slice(0,80);INPUT_TYPE=t;STATE.input.push({d:today(),m:INPUT_MIN,t,n,at:Date.now()});save();toast("Logged "+INPUT_MIN+" min");refreshUnlocks();render();break;}
+  case"delinput":STATE.input=STATE.input.filter(x=>String(x.at)!==arg);save();render();break;
+  case"backup":{const blob=new Blob([JSON.stringify(STATE)],{type:"application/json"});const url=URL.createObjectURL(blob);
+   const d=new Date(),p=n=>String(n).padStart(2,"0");const a=document.createElement("a");a.href=url;a.download="tetrad-backup-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Backup downloaded");break;}
+  case"restore":{const f=document.getElementById("restorefile");if(f)f.click();break;}
+  case"reset":CONFIRM="reset";render();break;
+  case"cancel":CONFIRM=null;render();break;
+  case"doreset":STATE=freshState();CONFIRM=null;save();toast("Progress reset");VIEW="today";render();break;
+ }});
+function restoreFile(file){const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.cards!=="object")throw 0;STATE=migrate(d);save();toast("Backup restored");render();}catch(err){toast("That doesn't look like a Tetrad backup. Choose the .json file you downloaded.");}};
+ r.onerror=()=>toast("Couldn't read that file.");r.readAsText(file);}
+function reveal(){if(!SES||!SES.cur||SES.shown)return;const f=document.getElementById("typein");if(f)SES.typed=f.value;SES.shown=true;render();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+ const fc=faces(SES.cur.id);if(STATE.settings.autoAudio&&fc.say&&!fc.listen)speak(fc.say);}
+document.addEventListener("input",e=>{if(e.target.id==="typein"&&SES)SES.typed=e.target.value;
+ if(e.target.id==="npd"){STATE.settings.newPerDay=+e.target.value;document.getElementById("npdv").textContent=e.target.value;save();}});
+document.addEventListener("change",e=>{if(e.target.id==="hookin"&&SES&&SES.cur&&SES.cur.id){const v=e.target.value.trim().slice(0,200);const k=hookKey(SES.cur.id);if(v)STATE.hooks[k]=v;else delete STATE.hooks[k];save();toast("Memory hook saved");}
+ if(e.target.id==="aud"){STATE.settings.autoAudio=e.target.checked;save();}if(e.target.id==="lsn"){STATE.settings.listenFirst=e.target.checked;save();}
+ if(e.target.id==="typ"){STATE.settings.typing=e.target.checked;save();}if(e.target.id==="kbd"){STATE.settings.kb=e.target.checked;save();}if(e.target.id==="itype")INPUT_TYPE=e.target.value;
+ if(e.target.id==="restorefile"&&e.target.files&&e.target.files[0]){restoreFile(e.target.files[0]);e.target.value="";}});
+document.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const inField=e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT");
+ if(e.target&&e.target.id==="hookin"){if(e.key==="Enter"){e.preventDefault();e.target.blur();}return;}
+ if(VIEW==="quiz"&&QZ&&!QZ.result){if(e.target&&e.target.id==="qin"&&e.key==="Enter"){e.preventDefault();qcheck();return;}
+  if(!inField&&QZ.picked!==null&&e.key==="Enter"){e.preventDefault();nextQ();return;}}
+ if(VIEW==="study"&&SES&&SES.cur){
+  if(inField&&e.target.id==="typein"){if(e.key==="Enter"){e.preventDefault();reveal();}return;}
+  if(inField)return;
+  if(SES.cur.kind==="intro"){if(e.key===" "||e.key==="Enter"){e.preventDefault();introDone();}return;}
+  if(!SES.shown){if(e.key===" "||e.key==="Enter"){e.preventDefault();reveal();}return;}
+  const map={"1":1,"2":1,"3":2,"4":3,"5":4};if(map[e.key]){e.preventDefault();grade(map[e.key]);}
+ }});
+
+render();
+</script>
+
+</body></html>
