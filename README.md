@@ -67,7 +67,7 @@ Usa as cópias para não perderes o progresso, para passar de um browser ou comp
 
 ### Licença
 
-[MIT](LICENSE) © 2026 Renato Gouveia Teixeira. Podes usar, copiar, modificar e distribuir livremente, incluindo para fins comerciais, desde que mantenhas o aviso de copyright e o texto da licença.
+[MIT](LICENSE) © 2026 Renato Teixeira. Podes usar, copiar, modificar e distribuir livremente, incluindo para fins comerciais, desde que mantenhas o aviso de copyright e o texto da licença.
 
 ---
 
@@ -130,4 +130,4 @@ Use backups to avoid losing progress, to move between browsers or computers, or 
 
 ### License
 
-[MIT](LICENSE) © 2026 Renato Gouveia Teixeira. You may use, copy, modify and distribute it freely, including for commercial purposes, as long as you keep the copyright notice and the license text.
+[MIT](LICENSE) © 2026 Renato Teixeira. You may use, copy, modify and distribute it freely, including for commercial purposes, as long as you keep the copyright notice and the license text.
