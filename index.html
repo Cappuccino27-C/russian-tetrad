@@ -259,13 +259,13 @@ table.t td.ru{font-size:15.5px}
    Keep items append-only: progress is keyed by position.
    ========================================================= */
 const STAGES=[
- {n:"Alphabet & Sound",lv:"A0",from:0,to:4,inMin:180,speak:0,goal:20,
+ {n:"Alphabet & Sound",lv:"A0",from:0,to:4,inMin:300,win:28,speak:0,swin:42,goal:20,
   tip:"20 min a day of listening, even if you understand nothing yet. Your ear is learning the sounds."},
- {n:"Survival Russian",lv:"A1",from:5,to:11,inMin:600,speak:2,goal:30,
+ {n:"Survival Russian",lv:"A1",from:5,to:11,inMin:700,win:49,speak:3,swin:42,goal:30,
   tip:"30 min a day of slow Russian podcasts. Start 5 minutes of shadowing. Book a tutor once a week."},
- {n:"Cases & Time",lv:"A1+",from:12,to:18,inMin:1080,speak:6,goal:45,
+ {n:"Cases & Time",lv:"A1+",from:12,to:18,inMin:1300,win:84,speak:8,swin:70,goal:45,
   tip:"45 min a day. Add 10 minutes of a graded reader. Tutor or exchange twice a week."},
- {n:"Toolkit for A2",lv:"A2",from:19,to:27,inMin:1500,speak:10,goal:60,
+ {n:"Toolkit for A2",lv:"A2",from:19,to:27,inMin:1800,win:119,speak:14,swin:98,goal:60,
   tip:"An hour a day, mostly native-ish content with Russian subtitles. Speak twice a week."}
 ];
 
@@ -530,13 +530,15 @@ const DECAY=-0.5,FACTOR=19/81;
 const clampD=d=>Math.min(10,Math.max(1,d));
 const D0=g=>clampD(W[4]-(g-3)*W[5]);
 
+const MAXIVL=90; /* longest gap between reviews while learning, in days */
 const LS="tetrad.russian.v1";
-function freshState(){return{v:2,updatedAt:0,created:Date.now(),cards:{},unlocked:{"0":true},read:{},quiz:{},exam:{},days:{},input:[],hooks:{},graduated:false,settings:{newPerDay:20,typing:true,kb:false,autoAudio:true,listenFirst:false}};}
+function freshState(){return{v:3,spot:0,updatedAt:0,created:Date.now(),cards:{},unlocked:{"0":true},read:{},quiz:{},exam:{},days:{},input:[],hooks:{},graduated:false,settings:{newPerDay:20,typing:true,kb:false,autoAudio:true,listenFirst:false}};}
 function migrate(s){const f=freshState();s=Object.assign(f,s||{});s.settings=Object.assign(freshState().settings,s.settings||{});s.hooks=s.hooks||{};
  /* v1 cards were [due, interval, ease, reps, lapses, last]; v2 adds FSRS stability and difficulty */
  Object.keys(s.cards).forEach(id=>{const c=s.cards[id];if(Array.isArray(c)&&c.length===6){const[due,ivl,ease,reps,lapses,last]=c;
   s.cards[id]=ivl>0?[due,ivl,ivl,reps,lapses,last,+clampD(D0(3)+(2.5-(ease||2.5))*4).toFixed(3)]:[due,0,0,reps,lapses,last,0];}});
- s.v=2;return s;}
+ if((s.v||1)<3)Object.keys(s.cards).forEach(id=>{const c=s.cards[id];if(Array.isArray(c)&&c.length===7&&c[2]>0&&c[1]>MAXIVL){const cap=c[5]+MAXIVL;if(c[0]>cap)c[0]=cap;c[1]=MAXIVL;}});
+ s.v=3;return s;}
 let STATE=freshState();
 try{const raw=localStorage.getItem(LS);if(raw)STATE=migrate(JSON.parse(raw));}catch(e){}
 
@@ -562,11 +564,15 @@ function unitInfo(u){const ids=UCARDS[u];let introd=0,heldN=0,due=0;const t=toda
  const total=ids.length;const q=STATE.quiz[u]||null;
  return{total,introd,held:heldN,heldPct:total?heldN/total:0,due,allIntro:introd===total,ready,quiz:q,done:!!(q&&q.pass),unlocked:!!STATE.unlocked[u],read:!!STATE.read[u]};}
 function stageCards(s){const st=STAGES[s];let a=[];for(let u=st.from;u<=st.to;u++)a=a.concat(UCARDS[u]);return a;}
-function inputMin(){return STATE.input.filter(x=>x.t!=="speak").reduce((a,x)=>a+x.m,0);}
-function speakCount(){return STATE.input.filter(x=>x.t==="speak").length;}
+/* Input and speaking only count toward a stage gate while they are recent: each stage has its own window (STAGES[s].win and .swin, in days). Without an argument these return all-time totals. */
+function inputMin(s){const t=today(),w=s==null?null:STAGES[s].win;return STATE.input.filter(x=>x.t!=="speak"&&(w==null||x.d>t-w)).reduce((a,x)=>a+x.m,0);}
+function speakCount(s){const t=today(),w=s==null?null:STAGES[s].swin;return STATE.input.filter(x=>x.t==="speak"&&(w==null||x.d>t-w)).length;}
+function expTxt(s,k){const t=today(),sp=k==="s",w=sp?STAGES[s].swin:STAGES[s].win;let m=0,first=null;
+ STATE.input.forEach(x=>{if((x.t==="speak")!==sp)return;if(x.d>t-w&&x.d+w<=t+14){m+=sp?1:x.m;const dd=x.d+w-t;if(first===null||dd<first)first=dd;}});
+ if(!m)return"";return` · <b>${m} ${sp?(m===1?"session":"sessions"):"min"}</b> expire${m===1&&sp?"s":""} in ${first} day${first===1?"":"s"}`;}
 function stageGate(s){const st=STAGES[s];const ids=stageCards(s);const kept=ids.filter(id=>held(STATE.cards[id])).length;
  const ret=ids.length?kept/ids.length:0;const allDone=[...Array(st.to-st.from+1)].every((_,k)=>unitInfo(st.from+k).done);
- const ex=STATE.exam[s]||null;const im=inputMin(),sp=speakCount();
+ const ex=STATE.exam[s]||null;const im=inputMin(s),sp=speakCount(s);
  const r={kept,total:ids.length,ret,retOK:ret>=.85,allDone,exam:ex,examOK:!!(ex&&ex.pass),im,imOK:im>=st.inMin,sp,spOK:sp>=st.speak};
  r.all=r.retOK&&r.examOK&&r.imOK&&r.spOK;return r;}
 function currentStage(){let s=0;for(let i=0;i<STAGES.length;i++){if(STATE.unlocked[STAGES[i].from])s=i;}return s;}
@@ -594,11 +600,11 @@ function recall(days){const t=today();let r=0,c=0;for(let k=0;k<days;k++){const 
    card = [dueDay, intervalDays, stability, reps, lapses, lastReviewDay, difficulty] */
 const RETAIN=0.9;
 const retr=(t,s)=>Math.pow(1+FACTOR*t/s,DECAY);
-const ivlOf=s=>Math.max(1,Math.round(s/FACTOR*(Math.pow(RETAIN,1/DECAY)-1)));
+const ivlOf=s=>Math.min(MAXIVL,Math.max(1,Math.round(s/FACTOR*(Math.pow(RETAIN,1/DECAY)-1))));
 const nextD=(d,g)=>clampD(W[7]*D0(3)+(1-W[7])*(d-W[6]*(g-3)));
 const sUp=(d,s,r,g)=>s*(1+Math.exp(W[8])*(11-d)*Math.pow(s,-W[9])*(Math.exp(W[10]*(1-r))-1)*(g===2?W[15]:1)*(g===4?W[16]:1));
 const sDown=(d,s,r)=>Math.min(s,W[11]*Math.pow(d,-W[12])*(Math.pow(s+1,W[13])-1)*Math.exp(W[14]*(1-r)));
-function fuzzIvl(n){return n<3?n:Math.max(1,Math.round(n*(0.95+Math.random()*0.1)));}
+function fuzzIvl(n){return n<3?n:Math.min(MAXIVL,Math.max(1,Math.round(n*(0.95+Math.random()*0.1))));}
 function plan(c,g,kind){
  if(kind==="relearn")return g===1?{again:true}:{s:c[2],d:c[6],ivl:ivlOf(c[2])};
  if(!c[2]){if(g===1)return{again:true};return{s:W[g-1],d:D0(g),ivl:g===4?4:1};} /* first test: short first step */
@@ -616,6 +622,25 @@ function grade(g){if(!SES||!SES.cur||!SES.shown)return;const it=SES.cur,id=it.id
  else{const ivl=it.kind==="relearn"?p.ivl:fuzzIvl(p.ivl);STATE.cards[id]=[t+ivl,ivl,+p.s.toFixed(3),it.kind==="relearn"?c[3]:c[3]+1,c[4],t,+p.d.toFixed(3)];}
  save();advance();}
 function requeue(item,k){SES.q.splice(Math.min(k,SES.q.length),0,item);}
+
+/* --- spot-check, comeback notice and trouble words --- */
+function checkCands(){const t=today();return ALLCARDS.filter(id=>{const c=STATE.cards[id];return c&&c[2]>0&&c[0]>t+21&&c[5]<=t-7;});}
+function startCheck(){const t=today();const pool=shuffle(checkCands());const seen={},ids=[];
+ for(const id of pool){const k=id.slice(0,id.lastIndexOf("_"));if(seen[k])continue;seen[k]=1;ids.push(id);if(ids.length>=12)break;}
+ if(!ids.length)return;STATE.spot=t;save();
+ SES={mode:"review",q:ids.map(id=>({id,kind:"review"})),cur:null,shown:false,done:0,ok:0,typed:""};VIEW="study";advance();}
+function awayDays(){const t=today();let last=null;Object.keys(STATE.days).forEach(k=>{const d=+k;if(d<t&&STATE.days[k].r>0&&(last===null||d>last))last=d;});return last===null?0:t-last;}
+function troubleList(){const m={};ALLCARDS.forEach(id=>{const c=STATE.cards[id];if(c&&c[4]>=4){const k=hookKey(id);m[k]=Math.max(m[k]||0,c[4]);}});
+ return Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,20).map(k=>{const p=k.split("_").map(Number);const it=UNITS[p[0]]&&UNITS[p[0]].I[p[1]];return it?{k:k,ru:it[1],en:it[2],n:m[k]}:null;}).filter(Boolean);}
+function extra(w){const t=today();
+ if(w==="comeback"){const a=awayDays();const rec=STATE.days[t];const n=dueIds().length;if(a<7||(rec&&rec.r>0&&!n))return"";
+  return`<section class="panel flat" style="border-color:var(--amber)"><div class="label" style="color:var(--amber)">Welcome back</div><p style="margin-top:6px">You were away ${a} days. Do only reviews until the pile is clear; new cards stay locked until then. Expect to miss more than usual at first (70–80% is normal after a break). That is the system working, not you failing.</p></section>`;}
+ if(w==="spot"){const n=checkCands().length;if(n<6)return"";const k=Math.min(12,n);const wk=(t-(STATE.spot||0))>=7;
+  return`<section class="panel flat"><div class="row" style="justify-content:space-between"><div><h3>Spot-check</h3><p class="small muted" style="margin-top:2px">${k} random words that are scheduled weeks away (${n} cards sit that far out). Do it once a week: anything you have forgotten comes back sooner.${wk?" <b>Due this week.</b>":""}</p></div><button class="btn ${wk?"primary":""}" data-act="spot">Check ${k}</button></div></section>`;}
+ if(w==="trouble"){const L=troubleList();if(!L.length)return"";
+  return`<section class="panel flat"><details><summary><b>Trouble words (${L.length})</b> <span class="small muted">forgotten 4+ times</span></summary><p class="small muted" style="margin:8px 0">Repetition alone is not sticking for these. Write a hook: an image, a sound-alike, a tiny story.</p>${L.map(x=>`<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="ru" style="font-size:18px">${esc(x.ru)}</span><span class="small muted">${esc(x.en)} · ${x.n}×</span></div><input class="hkin" data-hk="${x.k}" type="text" maxlength="200" placeholder="Your memory hook" value="${esc(STATE.hooks[x.k]||"")}" style="width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #d8d5cc;border-radius:8px;font:inherit;background:transparent;color:inherit"></div>`).join("")}</details></section>`;}
+ return"";}
+document.addEventListener("change",e=>{const el=e.target;if(el&&el.classList&&el.classList.contains("hkin")){const v=el.value.trim().slice(0,200);if(v)STATE.hooks[el.dataset.hk]=v;else delete STATE.hooks[el.dataset.hk];save();toast("Memory hook saved");}});
 
 /* --- session --- */
 let SES=null;
@@ -707,6 +732,7 @@ function viewToday(){refreshUnlocks();const t=today();const due=dueIds().length;
   <div class="stat"><b>${streak()}</b><span>day streak</span></div>
   <div class="stat"><b>${inToday}<small style="font-size:14px;color:var(--muted)">/${st.goal}</small></b><span>input minutes today</span></div>
  </div>
+ ${extra("comeback")}
  <section class="panel"><div class="row" style="justify-content:space-between"><h2>Today's plan</h2><span class="chip v">Stage ${s+1} · ${st.lv}</span></div>
  <div class="plan" style="margin-top:8px">
   <div class="step ${reviewsDone||(due===0)?"done":""}"><span class="tick">✓</span><div><div class="step-t">Review</div><div class="step-d">${due?due+" cards are due. This is what makes them stick.":rec.r?"All reviews done: "+rec.c+"/"+rec.r+" remembered.":"Nothing due today."}</div></div><button class="btn primary" data-act="reviews" ${due?"":"disabled"}>Review ${due||""}</button></div>
@@ -715,15 +741,16 @@ function viewToday(){refreshUnlocks();const t=today();const due=dueIds().length;
   ${s>=1?`<div class="step"><span class="tick">✓</span><div><div class="step-t">Speak</div><div class="step-d">Shadow a clip for 5 minutes. Tutor or exchange ${s>=2?"twice":"once"} a week (<span class="num">${speakCount()}</span> sessions so far).</div></div><button class="btn" data-act="nav" data-arg="library">Ideas</button></div>`:""}
  </div></section>
  ${nuHtml}
+ ${extra("spot")}${extra("trouble")}
  <section class="panel flat"><div class="row" style="justify-content:space-between"><h3>Reviews coming up</h3><span class="small muted">cards due per day</span></div>
  <div class="chart">${fc.map((v,k)=>`<div class="col ${k===0?"now":""}"><span class="v">${v}</span><div class="b ${k===0?"":"soft"}" style="height:${Math.round(v/fmax*80)}%"></div><span class="d">${k===0?"Today":dayLabel(t+k)}</span></div>`).join("")}</div>${(()=>{const rc=recall(14);if(rc===null)return"";const lo=rc<.8;return`<p class="small ${lo?"":"muted"}" style="margin-top:12px${lo?";color:var(--amber)":""}">Recall rate, last 14 days: <b class="num">${pctTxt(rc)}</b>. ${lo?"That’s below 80%, so you’re adding cards faster than they settle. Lower new cards per day in Settings for a week.":"Healthy range is 80–95%."}</p>`;})()}</section>
  <section class="panel flat"><details class="how"><summary>How this course keeps you from forgetting</summary><ul>
-  <li><b>Spaced repetition (FSRS).</b> The app estimates how strong each memory is and brings the card back when you're about to forget it, aiming for 90% recall. Easy cards spread out fast (a week, a month, months); hard ones come back sooner. Do your reviews every day and nothing slips.</li>
+  <li><b>Spaced repetition (FSRS).</b> The app estimates how strong each memory is and brings the card back when you're about to forget it, aiming for 90% recall. Easy cards spread out (a week, a month, up to 90 days at most while you are learning, so nothing disappears for a year); hard ones come back sooner. Do your reviews every day and nothing slips. Once a week, the Spot-check quizzes a few words that are scheduled far away, to catch anything forgotten.</li>
   <li><b>Grades use the Russian school scale</b>: 2 неуд (forgot), 3 удовл (hard), 4 хорошо (good), 5 отлично (easy). Keys 2–5 on a keyboard.</li>
   <li><b>Old before new.</b> New cards stay locked until the day's reviews are cleared.</li>
   <li><b>Recognise first, then produce.</b> You learn each word Russian → meaning first. Once you've recalled it on a later day, its meaning → Russian card joins. Both directions of a word never show on the same day, so one can't give the other away.</li>
   <li><b>Units unlock by understanding.</b> The next unit opens as soon as you pass the checkpoint (80%). About a third of checkpoint questions make you write the Russian yourself.</li>
-  <li><b>Stages unlock by memory and practice.</b> To enter the next stage you need the stage exam (85%), 85% of the stage's cards recalled on a later day, and enough logged listening and speaking.</li>
+  <li><b>Stages unlock by memory and practice.</b> To enter the next stage you need the stage exam (85%), 85% of the stage's cards recalled on a later day, and enough listening and speaking logged recently (each stage has its own window, from 4 to 17 weeks; older minutes expire, and a stage you have already opened never closes again).</li>
   <li><b>Pace.</b> New cards per day is your speed control. At 20 a day, expect about 35–40 minutes of cards once reviews build up, plus your listening. If your recall rate drops below 80%, slow down for a week.</li></ul></details></section>
  </div>`;}
 
@@ -735,8 +762,8 @@ function viewCourse(){refreshUnlocks();return`<div class="stack">${STAGES.map((s
  const nextName=s<STAGES.length-1?"Stage "+(s+2)+": "+STAGES[s+1].n:"Graduation";
  const gate=open?`<div class="gate"><div class="label">To open ${nextName}</div>
   ${req(g.retOK,"85% of this stage's cards recalled on a later day",g.kept+"/"+g.total,g.ret/.85)}
-  ${req(g.imOK,"Listening and reading logged",(g.im/60).toFixed(1)+" / "+(st.inMin/60)+" h",g.im/st.inMin)}
-  ${st.speak?req(g.spOK,"Speaking sessions logged",g.sp+" / "+st.speak,g.sp/st.speak):""}
+  ${req(g.imOK,"Listening and reading, last "+Math.round(st.win/7)+" weeks"+expTxt(s,"l"),(g.im/60).toFixed(1)+" / "+(st.inMin/60).toFixed(1)+" h",g.im/st.inMin)}
+  ${st.speak?req(g.spOK,"Speaking sessions, last "+Math.round(st.swin/7)+" weeks"+expTxt(s,"s"),g.sp+" / "+st.speak,g.sp/st.speak):""}
   ${req(g.examOK,"Stage exam passed (85%, 20 questions)",g.exam?"best "+pctTxt(g.exam.best):"—",null)}
   <div class="row" style="margin-top:10px"><button class="btn ${g.allDone&&!g.examOK?"primary":""}" data-act="exam" data-arg="${s}" ${g.allDone?"":"disabled"}>${g.examOK?"Retake exam":"Take stage exam"}</button>${g.allDone?"":`<span class="small muted">Available when every unit's checkpoint is passed.</span>`}</div></div>`:"";
  return`<section class="panel ${open?"":"flat"}" ${open?"":'style="opacity:.8"'}><div class="stage-h"><h2>Stage ${s+1}. ${st.n}</h2><span class="lv">${st.lv} · units ${st.from+1}–${st.to+1}</span></div><div class="units">${units.join("")}</div>${gate}</section>`;}).join("")}</div>`;}
@@ -804,13 +831,13 @@ function viewQuiz(){if(!QZ)return viewCourse();const title=QZ.kind==="unit"?"Uni
  ${answered?`<div style="margin-top:14px" class="row"><span class="verdict ${q.o[QZ.picked]===q.a?"y":"n"}">${q.o[QZ.picked]===q.a?"Верно! Correct.":"Not quite."}</span>${q.x?`<span class="small muted">${esc(q.x)}</span>`:""}</div><button class="btn primary" style="margin-top:12px" data-act="nextq">${QZ.i+1<QZ.qs.length?"Next":"See result"}</button>`:""}</section>`}`;}
 
 const ITYPES=[["listen","Listening / podcast"],["watch","Video"],["read","Reading"],["shadow","Shadowing"],["speak","Speaking session (tutor / exchange)"]];
-function viewInput(){const t=today();const s=currentStage(),st=STAGES[s];const im=inputMin(),sp=speakCount();
+function viewInput(){const t=today();const s=currentStage(),st=STAGES[s];const im=inputMin(s),sp=speakCount(s);
  const days=[];for(let k=6;k>=0;k--){const d=t-k;days.push({d,m:STATE.input.filter(x=>x.d===d&&x.t!=="speak").reduce((a,x)=>a+x.m,0)});}
  const mx=Math.max(st.goal*1.2,...days.map(x=>x.m));
  const recent=STATE.input.slice().sort((a,b)=>b.at-a.at).slice(0,15);
  const res=LIB.flatMap(g=>g.items.filter(x=>x.k!=="Setup"&&x.k!=="Method"&&x.k!=="B1 path").map(x=>x.n));
  return`<div class="stack">
- <section class="panel"><h2>Log input</h2><p class="small muted" style="margin-top:4px">Anything in Russian counts: podcasts, videos, reading, shadowing. Speaking sessions count separately toward stage gates.</p>
+ <section class="panel"><h2>Log input</h2><p class="small muted" style="margin-top:4px">Anything in Russian counts: podcasts, videos, reading, shadowing. Speaking sessions count separately. Only recent input counts toward a stage gate: minutes older than the stage's window expire.</p>
  <div class="form" style="margin-top:14px">
   <label>Minutes<div class="quick">${[10,15,20,30,45,60,90].map(m=>`<button data-act="imin" data-arg="${m}" aria-pressed="${INPUT_MIN===m}">${m}</button>`).join("")}</div></label>
   <label for="itype">Type<select id="itype">${ITYPES.map(([k,l])=>`<option value="${k}" ${INPUT_TYPE===k?"selected":""}>${l}</option>`).join("")}</select></label>
@@ -818,7 +845,7 @@ function viewInput(){const t=today();const s=currentStage(),st=STAGES[s];const i
  </div><div class="row" style="margin-top:14px"><button class="btn primary" data-act="addinput">Add ${INPUT_MIN} min</button></div></section>
  <section class="panel flat"><div class="row" style="justify-content:space-between"><h3>Last 7 days</h3><span class="small muted">goal ${st.goal} min/day in Stage ${s+1}</span></div>
  <div class="chart">${days.map((x,k)=>`<div class="col ${k===6?"now":""}"><span class="v">${x.m}</span><div class="b ${x.m>=st.goal?"":"soft"}" style="height:${Math.round(x.m/mx*80)}%"></div><span class="d">${k===6?"Today":dayLabel(x.d)}</span></div>`).join("")}</div>
- <div class="row" style="margin-top:14px;gap:22px"><span><span class="label">Total input</span><br><b class="num" style="font-size:20px">${(im/60).toFixed(1)} h</b><span class="small muted"> / ${(st.inMin/60)} h for this stage's gate</span></span><span><span class="label">Speaking sessions</span><br><b class="num" style="font-size:20px">${sp}</b><span class="small muted"> / ${st.speak} for this stage's gate</span></span></div></section>
+ <div class="row" style="margin-top:14px;gap:22px"><span><span class="label">Input, last ${Math.round(st.win/7)} weeks</span><br><b class="num" style="font-size:20px">${(im/60).toFixed(1)} h</b><span class="small muted"> / ${(st.inMin/60).toFixed(1)} h for this stage's gate${expTxt(s,"l")}</span></span><span><span class="label">Speaking, last ${Math.round(st.swin/7)} weeks</span><br><b class="num" style="font-size:20px">${sp}</b><span class="small muted"> / ${st.speak} for this stage's gate${expTxt(s,"s")}</span></span></div></section>
  <section class="panel flat"><h3>Recent</h3><div class="log" style="margin-top:6px">${recent.length?recent.map(x=>`<div class="li"><span class="num small muted">${new Date(x.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span>${esc(x.n||ITYPES.find(y=>y[0]===x.t)[1])}</span><span class="chip t2">${ITYPES.find(y=>y[0]===x.t)[1].split(" ")[0]}</span><span class="row" style="gap:6px"><span class="num">${x.m}m</span><button class="btn sm" data-act="delinput" data-arg="${x.at}" aria-label="Delete entry">✕</button></span></div>`).join(""):`<p class="small muted">Nothing logged yet. Try one Comprehensible Russian video today.</p>`}</div></section></div>`;}
 
 function viewLibrary(){const s=currentStage();return`<div class="stack"><p class="muted">Everything you need beyond the cards, arranged by stage. Stick with one main podcast for at least two months; switching often slows you down.</p>
@@ -853,6 +880,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   case"read":STATE.read[+arg]=true;save();toast("Unit "+(+arg+1)+" cards added to your new cards");render();break;
   case"reviews":startReviews();window.scrollTo(0,0);break;
   case"learn":startNew();window.scrollTo(0,0);break;
+  case"spot":startCheck();window.scrollTo(0,0);break;
   case"show":reveal();break;
   case"gotit":introDone();break;
   case"grade":grade(+arg);break;

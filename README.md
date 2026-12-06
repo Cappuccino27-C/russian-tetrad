@@ -15,7 +15,13 @@
 - **28 unidades em 4 etapas**, cada uma com uma lição para ler e cartões para aprender.
 - **Repetição espaçada (FSRS)**: os cartões voltam no momento certo para não os esqueceres.
 - **Checkpoints** no fim de cada etapa, que desbloqueiam a seguinte.
-- **Registo de tempo de escuta**, para acompanhares quanto russo ouves (podcasts, vídeos, séries).
+- **Registo de tempo de escuta**, para acompanhares quanto russo ouves (podcasts, vídeos, séries). Os minutos de escuta e as sessões de fala só contam para abrir a etapa seguinte dentro de uma janela de tempo própria de cada etapa (de 4 a 17 semanas), e o ecrã mostra quando expiram. As etapas já abertas nunca voltam a fechar.
+- **Intervalo máximo de 90 dias** entre revisões, para que nenhuma palavra desapareça durante meses.
+- **Spot-check semanal**: 12 palavras aleatórias agendadas para daqui a semanas, para apanhar o que já esqueceste.
+- **Aviso de regresso** quando voltas depois de 7 ou mais dias sem estudar.
+- **Palavras difíceis (Trouble words)**: as palavras esquecidas 4 ou mais vezes ficam numa lista onde podes escrever o teu truque de memória.
+
+Se já usavas a app, o teu progresso é preservado e migra sozinho na primeira abertura da nova versão. Vê o [CHANGELOG](CHANGELOG.md).
 - **Biblioteca de recursos** com podcasts, canais, dicionários e sites de prática.
 - Áudio em russo através da voz de síntese do teu sistema (se tiveres uma voz russa instalada).
 
@@ -80,7 +86,13 @@ Usa as cópias para não perderes o progresso, para passar de um browser ou comp
 - **28 units in 4 stages**, each with a lesson to read and cards to learn.
 - **Spaced repetition (FSRS)**: cards come back right before you would forget them.
 - **Checkpoints** at the end of each stage that unlock the next one.
-- **Listening log** to track how much Russian you hear (podcasts, videos, shows).
+- **Listening log** to track how much Russian you hear (podcasts, videos, shows). Listening minutes and speaking sessions only count toward opening the next stage within a time window specific to each stage (4 to 17 weeks), and the screen shows when they expire. Stages you have already opened never close again.
+- **90-day maximum interval** between reviews, so no word disappears for months.
+- **Weekly spot-check**: 12 random words scheduled weeks away, to catch what you have already forgotten.
+- **Comeback notice** when you return after 7 or more days without studying.
+- **Trouble words**: words forgotten 4 or more times go into a list where you can write your own memory hook.
+
+If you were already using the app, your progress is preserved and migrates automatically the first time you open the new version. See the [CHANGELOG](CHANGELOG.md).
 - **Resource library** with podcasts, channels, dictionaries and practice sites.
 - Russian audio through your system's text-to-speech (if a Russian voice is installed).
 
