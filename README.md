@@ -20,10 +20,10 @@
 - **Spot-check semanal**: 12 palavras aleatórias agendadas para daqui a semanas, para apanhar o que já esqueceste.
 - **Aviso de regresso** quando voltas depois de 7 ou mais dias sem estudar.
 - **Palavras difíceis (Trouble words)**: as palavras esquecidas 4 ou mais vezes ficam numa lista onde podes escrever o teu truque de memória.
-
-Se já usavas a app, o teu progresso é preservado e migra sozinho na primeira abertura da nova versão. Vê o [CHANGELOG](CHANGELOG.md).
 - **Biblioteca de recursos** com podcasts, canais, dicionários e sites de prática.
 - Áudio em russo através da voz de síntese do teu sistema (se tiveres uma voz russa instalada).
+
+Se já usavas a app, o teu progresso é preservado e migra sozinho na primeira abertura da nova versão. Vê o [CHANGELOG](CHANGELOG.md).
 
 A interface da app está em inglês.
 
@@ -91,10 +91,10 @@ Usa as cópias para não perderes o progresso, para passar de um browser ou comp
 - **Weekly spot-check**: 12 random words scheduled weeks away, to catch what you have already forgotten.
 - **Comeback notice** when you return after 7 or more days without studying.
 - **Trouble words**: words forgotten 4 or more times go into a list where you can write your own memory hook.
-
-If you were already using the app, your progress is preserved and migrates automatically the first time you open the new version. See the [CHANGELOG](CHANGELOG.md).
 - **Resource library** with podcasts, channels, dictionaries and practice sites.
 - Russian audio through your system's text-to-speech (if a Russian voice is installed).
+
+If you were already using the app, your progress is preserved and migrates automatically the first time you open the new version. See the [CHANGELOG](CHANGELOG.md).
 
 ### Download and open
 
